@@ -1,0 +1,25 @@
+package com.internhub.faculty;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+@WebServlet(urlPatterns = {"", "/home"})
+public class HomeServlet extends HttpServlet {
+    private transient BackendStatusClient statusClient;
+
+    @Override
+    public void init() throws ServletException {
+        statusClient = BackendStatusClient.fromConfiguration();
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setAttribute("backendStatus", statusClient.getStatus());
+        request.getRequestDispatcher("/WEB-INF/views/home.jsp").forward(request, response);
+    }
+}
