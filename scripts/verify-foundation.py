@@ -31,8 +31,7 @@ status = json.loads(page('http://localhost:8080/api/system/status'))
 assert status == {'application': 'InternHub', 'status': 'UP', 'database': 'UP'}, status
 for portal in ('faculty', 'company'):
     content = page(f'http://localhost:8081/{portal}/')
-    assert 'InternHub' in content and 'Available' in content, portal
-    assert 'Unavailable' not in content, portal
+    assert 'InternHub' in content and 'password' in content.lower(), portal
     assert '<%' not in content, 'JSP source was not rendered'
     assert page(f'http://localhost:8081/{portal}/assets/styles.css')
 assert 'app-root' in page('http://localhost:4200')

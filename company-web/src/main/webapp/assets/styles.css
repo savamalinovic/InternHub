@@ -21,3 +21,9 @@ h2 { font-size: 1.3rem; letter-spacing: -.025em; margin: 0 0 12px; }
 dl { margin: 0; } dl div { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-top: 1px solid #edf1ee; } dt { color: #5d7068; } dd { margin: 0; font-weight: 650; }
 footer { border-top: 1px solid #dfe7e1; color: #788a81; font-size: .85rem; padding: 24px 0 40px; display: flex; justify-content: space-between; }
 @media (max-width: 680px) { .header-inner, main, footer { width: min(100% - 32px, 1100px); } main { padding: 48px 0 64px; } .intro { margin-bottom: 36px; } .grid { grid-template-columns: 1fr; } .card { padding: 24px; } }
+
+h1 { overflow-wrap: anywhere; }
+input:not([type="hidden"]) { width: 100%; max-width: 28rem; padding: .8rem 1rem; margin-top: .4rem; border: 1px solid #b8c9c0; border-radius: .5rem; font: inherit; background: #fff; color: #172b37; }
+button { padding: .8rem 1.3rem; border: 0; border-radius: .5rem; font: inherit; font-weight: 650; color: #fff; background: #155c4c; cursor: pointer; }
+input:focus-visible, button:focus-visible { outline: 3px solid #8bbd9c; outline-offset: 3px; }
+[role="alert"] { color: #8c2626; }

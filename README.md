@@ -2,7 +2,7 @@
 
 Student internship management system for the Internet Programming course.
 
-The foundation contains a Spring Boot REST backend, an Angular student portal, and separate Servlet/JSP portals for faculty and companies. Only the backend connects to PostgreSQL. Authentication and business workflows are delivered in subsequent milestones; the initial pages show actual service availability.
+The foundation contains a Spring Boot REST backend, an Angular student portal, and separate Servlet/JSP portals for faculty and companies. Only the backend connects to PostgreSQL. Session-based sign-in, sign-out and role-protected dashboards are implemented. Account management and internship business workflows arrive in subsequent milestones.
 
 ## Requirements
 
@@ -56,7 +56,7 @@ Backend defaults are in `backend/src/main/resources/application.properties`. Cop
 
 The default `dev` profile applies schema migrations and synthetic demonstration data. To create schema in a fresh database without demo data, select an explicit non-development profile, for example `java -jar backend/target/internhub-backend.jar --spring.profiles.active=production`, with appropriately overridden database configuration. Local database credentials in Compose are demonstration credentials, not production configuration.
 
-Demo accounts are prepared for the authentication milestone:
+Demo accounts are available for sign-in:
 
 | Username | Role | Active |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Demo accounts are prepared for the authentication milestone:
 | company.demo | COMPANY | Yes |
 | company.inactive | COMPANY | No |
 
-All demo accounts use `InternHub123!`, stored as BCrypt hashes. Login is not implemented in the foundation. Three example applications cover pending, accepted and rejected statuses. SQL migrations are the authoritative relational model; the relationship diagram is in `docs/architecture.md`.
+All demo accounts use `InternHub123!`, stored as BCrypt hashes. Use each account in its matching portal; the inactive company account is rejected. Three example applications cover pending, accepted and rejected statuses. SQL migrations are the authoritative relational model; the relationship diagram is in `docs/architecture.md`.
 
 AI integration is disabled. A consumer Gemini subscription does not establish this application's API quota. At the recommendations milestone, verify an actual free API tier without billing activation or card entry; the provider and model remain configurable.
 
@@ -87,3 +87,17 @@ Stop frontend and backend terminals with Ctrl+C, then stop infrastructure with `
 - [Architecture and data model](docs/architecture.md)
 - [Milestone plan and progress](docs/plan.md)
 - [Project structure](docs/project-map.md)
+
+## Authentication checks
+
+With all applications running, run `python3 scripts/verify-authentication.py`. This tests authentication, role boundaries, CSRF and session revocation against the development database. It briefly deactivates `company.demo` and restores it in a finally block; run it against local demonstration data only.
+
+Optional browser checks require Playwright and Chromium. For an installation outside the repository:
+
+```bash
+npm install --prefix /tmp/internhub-browser playwright
+/tmp/internhub-browser/node_modules/.bin/playwright install chromium
+PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-authentication-browser.mjs
+```
+
+The browser check exercises login, invalid credentials, reload, logout, guest redirects and a mobile viewport in all three portals. Authentication never stores passwords or bearer tokens in browser storage. Restarting the backend expires its in-memory sessions; users sign in again.

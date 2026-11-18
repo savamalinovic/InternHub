@@ -1,31 +1,8 @@
 <header class="header">
   <div class="header-inner">
-    <a class="brand" href="/" aria-label="InternHub home"><span class="brand-mark">i<span>.</span></span> InternHub</a>
+    <a class="brand" routerLink="/" aria-label="InternHub home"><span class="brand-mark">i<span>.</span></span> InternHub</a>
     <span class="portal-label">STUDENT PORTAL</span>
   </div>
 </header>
-<main>
-  <section class="hero">
-    <div class="hero-copy">
-      <div class="eyebrow"><span></span> YOUR NEXT CHAPTER STARTS HERE</div>
-      <h1>Make the move<br>from <em>learning</em><br>to doing.</h1>
-      <p>InternHub is being built to bring students, companies, and faculties together around meaningful internship opportunities.</p>
-      <div class="foundation-note"><span class="note-icon">✳</span><span><strong>We’re laying the groundwork.</strong><br>Student features will arrive in a future milestone.</span></div>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="art-grid"></div>
-      <div class="art-circle"><span>YOUR<br>NEXT<br>STEP<span class="art-dot">.</span></span></div>
-      <div class="art-card"><span class="card-icon">↗</span><div><strong>Room to grow</strong><small>Learn. Explore. Begin.</small></div></div>
-      <span class="art-star">✳</span>
-    </div>
-  </section>
-  <section class="overview" aria-labelledby="overview-title">
-    <div class="section-heading"><div><span class="section-label">THE BIG PICTURE</span><h2 id="overview-title">Built for what comes next.</h2></div><p>One place to support the journey from education to experience.</p></div>
-    <div class="features">
-      <article><span class="feature-number">01 / DISCOVER</span><h3>Find your direction</h3><p>Explore opportunities that connect your studies with practical experience.</p></article>
-      <article><span class="feature-number">02 / CONNECT</span><h3>Meet your people</h3><p>Bring students, companies, and faculties into the same conversation.</p></article>
-      <article><span class="feature-number">03 / GROW</span><h3>Take the next step</h3><p>Build the experience and confidence to move forward in your career.</p></article>
-    </div>
-  </section>
-</main>
-<footer><div class="footer-inner"><span>© InternHub <span class="footer-divider">/</span> Student portal foundation</span><div class="status" role="status" aria-live="polite"><span class="status-dot" [class.online]="status() === 'available'" [class.checking]="status() === 'checking'"></span>@if (status() === 'checking') { Checking system status } @else if (status() === 'available') { System and database available } @else { System status unavailable }</div></div></footer>
+<main><router-outlet /></main>
+<footer><div class="footer-inner">© InternHub <span class="footer-divider">/</span> Student portal</div></footer>

@@ -39,3 +39,16 @@ Authentication, account and domain management, internship applications, CV/PDF, 
 | `scripts/verify-foundation.py` | Exercise live portal integration, migrations, fixtures and database constraints. |
 
 Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `src/test/java/com/internhub` package path. The foundation currently uses a small JDBC query for status; domain repositories and services arrive with their corresponding milestones.
+
+## Authentication files
+
+- `backend/.../auth/AccountRepository.java` reads accounts using parameterized JDBC queries.
+- `AccountPrincipal.java` and `Role.java` represent the safe public identity and allowed roles.
+- `AuthenticationService.java` checks credentials, role and active status with BCrypt.
+- `AuthenticationController.java` exposes CSRF, login and current-user endpoints and saves authenticated sessions.
+- `SecurityConfiguration.java` defines access rules, logout, CSRF and session handling.
+- `AccountStatusFilter.java` rejects and invalidates sessions after account revocation or identity changes.
+- `SecurityErrors.java` provides consistent public error responses; `DashboardController.java` exposes role-protected workspace endpoints.
+- Each JSP portal adds `BackendAuthClient`, `PortalSecurity`, `AuthFilter`, `LoginServlet` and `LogoutServlet` for session-scoped REST access, form protection and login routing.
+- Angular `auth.service.ts`, `auth.guard.ts`, `login.component.ts` and `dashboard.component.ts` provide session restoration, protected navigation and the sign-in/sign-out UI.
+- `scripts/verify-authentication.py` checks real backend sessions and database-driven revocation. `scripts/verify-authentication-browser.mjs` checks login flows in all three portals with Chromium.
