@@ -42,3 +42,13 @@ erDiagram
 RSS is served by the backend. The recommendation integration will send a textual CV and descriptions of all internships to a configurable free AI API, validate scores and explanations, and rank available internships for the student. Requests may be split to fit provider limits. Free access without a payment card and actual API quota must be confirmed during integration; a consumer Gemini subscription does not itself provide API quota. Groq's free tier is an initial option, with no model fixed in advance. AI credentials belong in ignored local configuration.
 
 Authentication and domain workflows are planned for later milestones; the foundation does not imply their implementation.
+
+## Authentication and authorization
+
+Spring Security stores authentication in an HTTP session, with a configurable 30-minute inactivity timeout. The backend cookie is `INTERNHUBSESSION`, HttpOnly and SameSite=Lax. Local HTTP development does not set Secure; enable it when serving through HTTPS. Passwords are checked using BCrypt and never returned to clients. Login requests include the expected portal role, so valid credentials for a different portal are rejected.
+
+`GET /api/auth/csrf` returns a session-bound token and its header name. Clients send that header for `POST /api/auth/login` and `POST /api/auth/logout`. Successful login rotates the session identifier and CSRF token. `GET /api/auth/me` restores the current identity. Separate role-protected dashboard endpoints exercise backend authorization. All other routes are denied unless explicitly configured.
+
+The Angular guard restores the session before opening the student dashboard. JSP portals keep a separate backend HTTP client and cookie store inside each portal session; credentials and backend cookies are never placed in rendered HTML. Portal forms have their own CSRF tokens, and each protected page revalidates its identity through the backend. The backend checks the account's active flag and role on authenticated requests; revocation invalidates the existing session.
+
+Username input is bounded to 100 characters. Password input is bounded to 128 characters and 72 UTF-8 bytes, matching BCrypt's input bound. These are validation limits rather than a new password-strength policy; password changes belong to a later milestone.

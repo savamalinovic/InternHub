@@ -1,11 +1,11 @@
 # Milestone plan
 
-Only milestone 1 is approved for implementation. Each subsequent milestone requires approval before work begins. Milestone 1 is implemented and verified locally, awaiting review. Work on milestone 2 has not started.
+Milestone 1 was reviewed and merged. Milestone 2 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
-| 1 | Foundation | AWAITING_REVIEW | Establish the four application foundations, local PostgreSQL and Tomcat setup, initial data model, configuration and documentation. Verify builds and integration. |
-| 2 | Authentication | PLANNED | Role-based login, account status and backend authorization for the three portals. |
+| 1 | Foundation | COMPLETE | Establish the four application foundations, local PostgreSQL and Tomcat setup, initial data model, configuration and documentation. Verify builds and integration. |
+| 2 | Authentication | AWAITING_REVIEW | Role-based login, account status and backend authorization for the three portals. |
 | 3 | Faculty management | PLANNED | Company and student CRUD, company account activation, and student CSV import. |
 | 4 | Internships and RSS | PLANNED | Company internship CRUD, faculty overview and backend RSS feed. |
 | 5 | CV and PDF | PLANNED | Student Europass CV and photo, company CV viewing and PDF download. |
@@ -20,7 +20,7 @@ Confirm the proposed one-application rule, status values, association of diaries
 
 ## Open issue
 
-Repository access is available. The foundation is ready for review before the authentication milestone.
+Repository access is available. The foundation has been merged; authentication is the current milestone.
 
 ## Dependencies and completion criteria
 
@@ -45,4 +45,14 @@ Repository access is available. The foundation is ready for review before the au
 - No browser rendering or mobile-device visual review was performed; responsive CSS is present, and visual review remains open.
 - No live model API was called; integration is intentionally deferred to milestone 8.
 
-Next step after review: milestone 2, authentication and authorization. The foundation is submitted for repository review before the next milestone.
+Current step: milestone 2, authentication and authorization. Next after its review: faculty management.
+
+## Authentication verification — 2026-11-18
+
+- Full Maven verification passed: nine tests, including real HTTP requests against an embedded server, cookie/session rotation, role boundaries, CSRF, failed re-login, account revocation, idle expiry and password-safe logging. Repository responses are mocked in this test suite; live PostgreSQL is checked separately.
+- Live PostgreSQL checks passed for all three roles, generic credential rejection, wrong-portal credentials, inactive companies, session revocation, logout and CSRF. JSP checks passed for form-token rejection, browser-session isolation and protected-page redirects.
+- Chromium checks passed at a 390-by-844 viewport in all three portals: guest redirect, invalid credentials, successful login, reload persistence, HttpOnly/SameSite cookies, logout and no horizontal overflow or browser runtime errors. Student and faculty dashboard screenshots were also inspected.
+- Angular production build and both JSP WAR packages passed. The foundation integration check remains passing with anonymous JSP routes now redirecting to login.
+- Real mobile-device testing and HTTPS deployment were not performed; local development uses HTTP. Persistent sessions across backend restarts are outside this milestone.
+
+Next step after review: milestone 3, faculty management of student and company accounts and CSV import.
