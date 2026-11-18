@@ -1,0 +1,28 @@
+name: internhub
+services:
+  database:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: internhub
+      POSTGRES_USER: internhub
+      POSTGRES_PASSWORD: internhub_dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U internhub -d internhub"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  portals:
+    image: tomcat:10.1.48-jdk21-temurin
+    ports:
+      - "127.0.0.1:8081:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./faculty-web/target/faculty.war:/usr/local/tomcat/webapps/faculty.war:ro
+      - ./company-web/target/company.war:/usr/local/tomcat/webapps/company.war:ro
+volumes:
+  database-data:
