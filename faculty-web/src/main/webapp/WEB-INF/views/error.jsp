@@ -1,0 +1,2 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %><%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Request unsuccessful | InternHub</title><link rel="stylesheet" href="<c:url value='/assets/styles.css'/>"></head><body><%@ include file="header.jspf" %><main><h1>Request unsuccessful</h1><p role="alert"><c:out value="${error}"/></p><a href="<c:url value='/home'/>">Return to dashboard</a></main></body></html>

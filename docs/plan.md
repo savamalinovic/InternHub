@@ -1,12 +1,12 @@
 # Milestone plan
 
-Milestone 1 was reviewed and merged. Milestone 2 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 and 2 were reviewed and merged. Milestone 3 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
 | 1 | Foundation | COMPLETE | Establish the four application foundations, local PostgreSQL and Tomcat setup, initial data model, configuration and documentation. Verify builds and integration. |
-| 2 | Authentication | AWAITING_REVIEW | Role-based login, account status and backend authorization for the three portals. |
-| 3 | Faculty management | PLANNED | Company and student CRUD, company account activation, and student CSV import. |
+| 2 | Authentication | COMPLETE | Role-based login, account status and backend authorization for the three portals. |
+| 3 | Faculty management | AWAITING_REVIEW | Company and student CRUD, company account activation, and student CSV import. |
 | 4 | Internships and RSS | PLANNED | Company internship CRUD, faculty overview and backend RSS feed. |
 | 5 | CV and PDF | PLANNED | Student Europass CV and photo, company CV viewing and PDF download. |
 | 6 | Applications | PLANNED | Student search, filters, application and complete history; company applicant decisions. |
@@ -56,3 +56,14 @@ Current step: milestone 2, authentication and authorization. Next after its revi
 - Real mobile-device testing and HTTPS deployment were not performed; local development uses HTTP. Persistent sessions across backend restarts are outside this milestone.
 
 Next step after review: milestone 3, faculty management of student and company accounts and CSV import.
+
+## Faculty management verification — 2026-11-18
+
+- Backend package passed all 20 tests: nine authentication/status tests and 11 CSV/service tests. Faculty WAR packaging passed. No schema migration was required.
+- Live PostgreSQL/API management checks passed faculty-only authorization, CSRF, bounded pagination, company creation/duplicates/status/revocation, student create/read/update/delete/login, duplicate rejection, and retained-history deletion protection.
+- CSV checks passed atomic rejection for invalid rows, in-file duplicates and existing conflicts, plus successful UTF-8 BOM and quoted-field imports. Temporary test accounts were cleaned up.
+- Chromium passed actual faculty forms for company creation/status changes and company-session revocation, student CRUD, history conflict display, failed import with row errors and successful import. The mobile table uses an internal horizontal scroll region; student-list screenshots were inspected at 390-by-844.
+- Existing authentication, JSP session-isolation/CSRF and foundation integration scripts remain passing.
+- Real mobile-device and HTTPS testing remain pending. CSV imports accept at most 100 data records / 1 MiB by default; the portal container has a 1 MiB hard upload ceiling. These are implementation defaults, not additional course requirements.
+
+Next step after review: milestone 4, company internship CRUD, faculty advertisement overview and RSS.
