@@ -121,3 +121,17 @@ New accounts require a username of up to 100 letters, digits, dots, underscores 
 With the backend running against local demonstration data, run `python3 scripts/verify-faculty-management.py` for faculty management integration checks. The script creates uniquely named temporary records and removes them in a finally block. The existing authentication and foundation checks remain available.
 
 For browser verification of faculty management, run `PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-faculty-browser.mjs` after the optional Playwright setup above. Run the management API and browser checks sequentially against local demonstration data. Both clean up their uniquely named test accounts.
+
+## Internships and RSS
+
+Sign in at `http://localhost:8081/company/` with `company.demo` / `InternHub123!`, then open **Internships**. Create a draft, provide its title, description, dates and comma-separated technologies, and select Published when it should become available. Requirements are optional. Each company manages only its own advertisements.
+
+The faculty portal adds **Internships**, a read-only list and details of all advertisements, including drafts, closed and archived records. Both JSP portals use pagination without search controls. On narrow screens, tables scroll horizontally to expose every column and action.
+
+Saving an edit submits the revision loaded with the form. A conflict means another edit has already been saved; reload the record before trying again. An advertisement with application or recommendation history must be closed or archived to preserve those references. Unreferenced advertisements can be deleted after confirmation.
+
+Open `http://localhost:8080/rss/internships.xml` for the RSS feed. It includes published, unexpired internships from active companies; its item links open the public detail API. Drafts, closed/archived advertisements, ended practices and inactive companies are excluded. RSS settings, public URLs, limits and the business time zone are configured in backend properties.
+
+With the local development backend running, `python3 scripts/verify-internships.py` checks company ownership, lifecycle, faculty visibility and RSS. It creates temporary companies/advertisements and removes them after the check. Run live data-mutating verification scripts sequentially against demonstration data.
+
+For the matching browser workflow check, use `PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-internships-browser.mjs` after the optional Playwright setup above. Run it from the repository root against local demonstration data; it provisions a temporary company and removes its records afterwards.

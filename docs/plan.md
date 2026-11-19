@@ -1,13 +1,13 @@
 # Milestone plan
 
-Milestones 1 and 2 were reviewed and merged. Milestone 3 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 through 3 were reviewed and merged. Milestone 4 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
 | 1 | Foundation | COMPLETE | Establish the four application foundations, local PostgreSQL and Tomcat setup, initial data model, configuration and documentation. Verify builds and integration. |
 | 2 | Authentication | COMPLETE | Role-based login, account status and backend authorization for the three portals. |
-| 3 | Faculty management | AWAITING_REVIEW | Company and student CRUD, company account activation, and student CSV import. |
-| 4 | Internships and RSS | PLANNED | Company internship CRUD, faculty overview and backend RSS feed. |
+| 3 | Faculty management | COMPLETE | Company and student CRUD, company account activation, and student CSV import. |
+| 4 | Internships and RSS | AWAITING_REVIEW | Company internship CRUD, faculty overview and backend RSS feed. |
 | 5 | CV and PDF | PLANNED | Student Europass CV and photo, company CV viewing and PDF download. |
 | 6 | Applications | PLANNED | Student search, filters, application and complete history; company applicant decisions. |
 | 7 | Practice tracking | PLANNED | Weekly diaries, company feedback and faculty grades. |
@@ -20,7 +20,7 @@ Confirm the proposed one-application rule, status values, association of diaries
 
 ## Open issue
 
-Repository access is available. The foundation has been merged; authentication is the current milestone.
+Repository access is available. Internship management and RSS are the current milestone.
 
 ## Dependencies and completion criteria
 
@@ -45,7 +45,6 @@ Repository access is available. The foundation has been merged; authentication i
 - No browser rendering or mobile-device visual review was performed; responsive CSS is present, and visual review remains open.
 - No live model API was called; integration is intentionally deferred to milestone 8.
 
-Current step: milestone 2, authentication and authorization. Next after its review: faculty management.
 
 ## Authentication verification — 2026-11-18
 
@@ -55,7 +54,6 @@ Current step: milestone 2, authentication and authorization. Next after its revi
 - Angular production build and both JSP WAR packages passed. The foundation integration check remains passing with anonymous JSP routes now redirecting to login.
 - Real mobile-device testing and HTTPS deployment were not performed; local development uses HTTP. Persistent sessions across backend restarts are outside this milestone.
 
-Next step after review: milestone 3, faculty management of student and company accounts and CSV import.
 
 ## Faculty management verification — 2026-11-18
 
@@ -66,4 +64,13 @@ Next step after review: milestone 3, faculty management of student and company a
 - Existing authentication, JSP session-isolation/CSRF and foundation integration scripts remain passing.
 - Real mobile-device and HTTPS testing remain pending. CSV imports accept at most 100 data records / 1 MiB by default; the portal container has a 1 MiB hard upload ceiling. These are implementation defaults, not additional course requirements.
 
-Next step after review: milestone 4, company internship CRUD, faculty advertisement overview and RSS.
+## Internship management and RSS verification — 2026-11-19
+
+- Backend packaging passed all 37 tests: 20 existing tests plus ten internship-service, three RSS writer and four HTTP/security tests. Both JSP WAR packages passed their builds. No schema migration was required.
+- Live PostgreSQL/API checks passed company ownership isolation, validation, create/read/update/delete, revision conflicts, retained-history deletion protection, faculty visibility and public eligibility. Deactivating a company removes its advertisements from public details and RSS.
+- RSS was parsed as RSS 2.0 XML, with working public detail links, valid publication dates and safe escaping of HTML/XML special characters. Draft, closed, archived, ended and inactive-company records are excluded.
+- Chromium passed company draft creation and details, publishing, two-tab stale-edit conflict/reload, closing and deletion, faculty read-only draft visibility, literal rendering of user-supplied markup and mobile layouts at 390-by-844. Company detail and faculty list screenshots were inspected.
+- Existing authentication, faculty account-management and foundation integration checks remain passing. Temporary companies, advertisements and test technologies were cleaned up.
+- RSS item links currently expose public JSON advertisement details; the student detail page belongs to milestone 6. Physical mobile-device and HTTPS checks remain pending. The configurable feed cap defaults to 50 available records.
+
+Next step after review: milestone 5, Europass CV sections, photo upload and PDF generation.

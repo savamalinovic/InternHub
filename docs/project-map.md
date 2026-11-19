@@ -64,3 +64,13 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - Faculty `ManagementServlet.java` handles administration forms and tables. `BackendAuthClient.java` provides session-scoped JSON and multipart REST requests.
 - Faculty `form.jsp`, `list.jsp`, `import.jsp`, `error.jsp` and `header.jspf` provide escaped, consistent administration views.
 - `docs/examples/students.csv` demonstrates the import format. `scripts/verify-faculty-management.py` and `scripts/verify-faculty-browser.mjs` exercise API/database and browser workflows using temporary records.
+
+## Internship management and RSS files
+
+- `backend/.../internships/InternshipModels.java` defines advertisement records, statuses, paginated responses and revision-bearing write requests.
+- `InternshipValidation.java` validates dates, text, technology names and revisions. `InternshipService.java` coordinates ownership, transactional changes and availability.
+- `InternshipRepository.java` performs scoped JDBC queries, revision checks and shared technology associations.
+- `CompanyInternshipController.java`, `FacultyInternshipController.java` and `PublicInternshipController.java` expose company CRUD, faculty read-only and public eligible-detail endpoints respectively.
+- `InternshipConfiguration.java` defines the configured business clock. `RssController.java` serves the public feed; `RssWriter.java` creates XML with separate HTML/XML escaping and RSS metadata. `InternshipErrors.java` and `InternshipException.java` provide safe validation, ownership, stale-version and retained-history errors.
+- Each JSP portal's `InternshipServlet.java` renders the applicable internship pages through its existing authenticated backend client. Company forms handle creation, stale-edit conflicts, status changes and confirmed deletion; faculty views are read-only.
+- `scripts/verify-internships.py` checks ownership, data changes and RSS against PostgreSQL. `scripts/verify-internships-browser.mjs` exercises actual company forms and faculty views with temporary records.

@@ -60,3 +60,15 @@ Faculty management remains a Servlet/JSP Model 2 workflow. Controllers validate 
 Creating an account and its student or company profile is one transaction. Database uniqueness constraints resolve concurrent duplicate creation, with a safe conflict response. Student deletion preserves referenced internship and recommendation history; unreferenced student/CV/account deletion is atomic. Company activation changes the existing account flag and reuses authentication revalidation for session revocation.
 
 CSV parsing follows RFC 4180 with UTF-8 and optional BOM. The import validates all rows and both in-file and existing-data duplicates before hashing credentials or inserting accounts. A valid batch is committed as one transaction. Runtime file, record and paging limits are properties; imports have a longer configurable portal-to-backend timeout because BCrypt hashing runs for each account. Responses never include passwords, hashes or database error text.
+
+## Internship management and public feed
+
+The company API derives ownership from the authenticated account's company profile. Client-submitted company identifiers never assign ownership. Company endpoints list, read, create and change only that company's advertisements; faculty endpoints provide a paginated read-only overview of every company and status.
+
+An internship has a title, description, requirements, start/end dates, technologies and one of `DRAFT`, `PUBLISHED`, `CLOSED` or `ARCHIVED`. These statuses are implementation choices built on the existing schema. End date must not precede start date. Company forms default to draft, and technologies reuse shared normalized records by exact trimmed name. Updates carry the version originally loaded by the form; stale versions are rejected with a conflict instead of overwriting newer changes. Changes to internship fields and technology associations commit together.
+
+Advertisements referenced by applications or recommendation history cannot be physically deleted. Closing or archiving retains their data and removes them from public availability. Unreferenced advertisements can be deleted together with their technology associations; shared technology records remain reusable.
+
+Public availability requires a published advertisement, an active company account, and an end date on or after the business date in the configured Europe/Sarajevo time zone. This rule applies consistently to the public detail API and RSS. The public DTO contains advertisement and company-name information, without account credentials, student data or company contact records.
+
+`GET /rss/internships.xml` publishes RSS 2.0 with a configurable bound on recent available advertisements (50 by default). Items are ordered and dated using the stored creation timestamp. Feed item links resolve to working public JSON detail resources under `/api/public/internships/{id}`. The channel website URL and public backend base URL are separately configurable. No RSS reader is part of this milestone.
