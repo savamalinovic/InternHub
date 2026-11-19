@@ -20,9 +20,10 @@ public class AuthFilter implements Filter {
         if (client == null) { response.sendRedirect(request.getContextPath() + "/login"); return; }
         try {
             JsonNode user = client.me();
-            if (user == null || !"COMPANY".equals(user.path("role").asText())) {
+            if (user == null) {
                 session.invalidate(); response.sendRedirect(request.getContextPath() + "/login"); return;
             }
+            if (!"COMPANY".equals(user.path("role").asText())) { response.sendError(403); return; }
             request.setAttribute("username", user.path("username").asText());
             request.setAttribute("role", user.path("role").asText());
             request.setAttribute("csrf", PortalSecurity.token(session));

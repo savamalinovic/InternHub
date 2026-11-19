@@ -47,7 +47,7 @@ public final class BackendAuthClient {
     }
     private JsonNode csrf() throws IOException {
         HttpResponse<String> response = send(request("/api/auth/csrf").GET().build());
-        if (response.statusCode() != 200) throw new IOException("Unable to obtain CSRF token");
+        if (response.statusCode() != 200) throw new BackendException(response.statusCode());
         JsonNode json = mapper.readTree(response.body());
         if (json == null || !json.path("token").isTextual() || !json.path("headerName").isTextual()) throw new IOException("Invalid CSRF response");
         return json;
@@ -75,5 +75,28 @@ public final class BackendAuthClient {
         JsonNode csrf = csrf();
         HttpResponse<String> response = send(request("/api/auth/logout").header(csrf.path("headerName").asText(), csrf.path("token").asText()).POST(HttpRequest.BodyPublishers.noBody()).build());
         if (response.statusCode() != 204 && response.statusCode() != 401) throw new IOException("Logout service unavailable");
+    }
+    public record Result(int status, JsonNode body) { }
+    public static final class BackendException extends IOException {
+        final int status;
+        BackendException(int status) { super("Backend request failed"); this.status = status; }
+    }
+    private Result result(HttpResponse<String> response) throws IOException {
+        String body = response.body();
+        JsonNode json = null;
+        if (body != null && !body.isBlank()) {
+            try { json = mapper.readTree(body); } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+                if (response.statusCode() >= 200 && response.statusCode() < 300) throw ex;
+            }
+        }
+        return new Result(response.statusCode(), json);
+    }
+    public Result get(String path) throws IOException { return result(send(request(path).GET().build())); }
+    public Result mutate(String method, String path, Object data) throws IOException {
+        JsonNode token = csrf();
+        HttpRequest.Builder builder = request(path).header(token.path("headerName").asText(), token.path("token").asText());
+        HttpRequest.BodyPublisher body = data == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(data));
+        if (data != null) builder.header("Content-Type", "application/json");
+        return result(send(builder.method(method, body).build()));
     }
 }

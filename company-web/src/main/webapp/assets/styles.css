@@ -27,3 +27,14 @@ input:not([type="hidden"]) { width: 100%; max-width: 28rem; padding: .8rem 1rem;
 button { padding: .8rem 1.3rem; border: 0; border-radius: .5rem; font: inherit; font-weight: 650; color: #fff; background: #155c4c; cursor: pointer; }
 input:focus-visible, button:focus-visible { outline: 3px solid #8bbd9c; outline-offset: 3px; }
 [role="alert"] { color: #8c2626; }
+a { color: #155c4c; }
+nav { display: flex; gap: 1rem; align-items: center; }
+.button { display: inline-block; padding: .8rem 1.3rem; border-radius: .5rem; background: #155c4c; color: white; text-decoration: none; font-weight: 650; }
+.table-scroll { overflow-x: auto; border: 1px solid #d9e5de; border-radius: .5rem; background: white; }
+table { width: 100%; min-width: 600px; border-collapse: collapse; } th, td { padding: .9rem; text-align: left; border-bottom: 1px solid #e2eae5; }
+.hint { color: #536760; font-size: .9rem; } .pagination { margin-top: 1.5rem; } .notice { color: #155c4c; }
+.internship-form { max-width: 720px; display: grid; gap: .6rem; } .internship-form label { font-weight: 650; margin-top: .7rem; }
+.internship-form input:not([type="hidden"]), textarea, select { width: 100%; max-width: none; margin: 0; padding: .8rem; border: 1px solid #b8c9c0; border-radius: .5rem; font: inherit; color: #172b37; background: white; }
+.internship-form button { justify-self: start; margin-top: 1rem; } .check { display: block; margin-bottom: 1rem; } input[type="checkbox"] { width: auto; } .preserve { white-space: pre-wrap; overflow-wrap: anywhere; } .details { margin-bottom: 1rem; }
+a:focus-visible, textarea:focus-visible, select:focus-visible, .table-scroll:focus-visible { outline: 3px solid #8bbd9c; outline-offset: 3px; }
+@media (max-width: 680px) { .header-inner { flex-wrap: wrap; padding: 1rem 0; } .header-inner nav { width: 100%; } }
