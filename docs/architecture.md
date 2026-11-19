@@ -52,3 +52,11 @@ Spring Security stores authentication in an HTTP session, with a configurable 30
 The Angular guard restores the session before opening the student dashboard. JSP portals keep a separate backend HTTP client and cookie store inside each portal session; credentials and backend cookies are never placed in rendered HTML. Portal forms have their own CSRF tokens, and each protected page revalidates its identity through the backend. The backend checks the account's active flag and role on authenticated requests; revocation invalidates the existing session.
 
 Username input is bounded to 100 characters. Password input is bounded to 128 characters and 72 UTF-8 bytes, matching BCrypt's input bound. These are validation limits rather than a new password-strength policy; password changes belong to a later milestone.
+
+## Faculty account management
+
+Faculty management remains a Servlet/JSP Model 2 workflow. Controllers validate form shape and local CSRF tokens, call REST using the current portal session, and forward escaped view data or redirect after success. The backend authorizes all faculty endpoints independently of the UI. Student and company tables use bounded, stable pagination; no faculty search UI is required.
+
+Creating an account and its student or company profile is one transaction. Database uniqueness constraints resolve concurrent duplicate creation, with a safe conflict response. Student deletion preserves referenced internship and recommendation history; unreferenced student/CV/account deletion is atomic. Company activation changes the existing account flag and reuses authentication revalidation for session revocation.
+
+CSV parsing follows RFC 4180 with UTF-8 and optional BOM. The import validates all rows and both in-file and existing-data duplicates before hashing credentials or inserting accounts. A valid batch is committed as one transaction. Runtime file, record and paging limits are properties; imports have a longer configurable portal-to-backend timeout because BCrypt hashing runs for each account. Responses never include passwords, hashes or database error text.

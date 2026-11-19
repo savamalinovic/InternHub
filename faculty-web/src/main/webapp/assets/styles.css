@@ -27,3 +27,31 @@ input:not([type="hidden"]) { width: 100%; max-width: 28rem; padding: .8rem 1rem;
 button { padding: .8rem 1.3rem; border: 0; border-radius: .5rem; font: inherit; font-weight: 650; color: #fff; background: #155c4c; cursor: pointer; }
 input:focus-visible, button:focus-visible { outline: 3px solid #8bbd9c; outline-offset: 3px; }
 [role="alert"] { color: #8c2626; }
+nav, .actions, .page-title, .pagination { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+nav a, main a { color: #155c4c; font-weight: 650; }
+.page-title { justify-content: space-between; margin-bottom: 1.5rem; }
+.page-title h1 { margin: 0; }
+.button { display: inline-block; padding: .8rem 1.3rem; border-radius: .5rem; background: #155c4c; color: #fff; text-decoration: none; font-weight: 650; }
+.secondary { background: #e6f0eb; color: #155c4c; }
+.danger { background: #8c2626; }
+.table-wrap { overflow-x: auto; padding: 0; }
+table { border-collapse: collapse; min-width: 750px; width: 100%; }
+th, td { text-align: left; padding: 1rem; border-bottom: 1px solid #e3eae7; vertical-align: top; overflow-wrap: anywhere; }
+th { font-size: .85rem; color: #536760; }
+small, .hint { color: #536760; }
+.pagination { justify-content: center; margin-top: 1.5rem; }
+.form-card { max-width: 700px; }
+.form-card label { display: block; margin: 1rem 0; font-weight: 650; }
+.form-card input:not([type="checkbox"]), textarea { display: block; width: 100%; max-width: 100%; }
+textarea { min-height: 6rem; margin-top: .4rem; padding: .8rem; font: inherit; border: 1px solid #b8c9c0; border-radius: .5rem; }
+input[type="checkbox"] { width: auto; margin: 0 .4rem 0 0; }
+.inline-form { margin-top: .7rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.inline-form label { font-size: .8rem; }
+.inline-form button, td button { padding: .5rem .7rem; }
+.notice { padding: 1rem; background: #e8f4ee; border-radius: .5rem; }
+code { overflow-wrap: anywhere; }
+@media (max-width: 680px) { .header-inner { padding: 1rem 0; flex-wrap: wrap; } .header-inner nav { order: 3; width: 100%; } h1 { font-size: 2.6rem; } }
+
+.scroll-hint { display: none; color: #536760; font-size: .875rem; }
+.table-wrap:focus-visible { outline: 3px solid #8bbd9c; outline-offset: 3px; }
+@media (max-width: 700px) { .scroll-hint { display: block; } }

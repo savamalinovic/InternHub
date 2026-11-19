@@ -20,11 +20,13 @@ public final class BackendAuthClient {
     private final URI base;
     private final Duration timeout;
     private final HttpClient client;
+    private final Duration importTimeout;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    private BackendAuthClient(URI base, Duration timeout) {
+    private BackendAuthClient(URI base, Duration timeout, Duration importTimeout) {
         this.base = base;
         this.timeout = timeout;
+        this.importTimeout = importTimeout;
         this.client = HttpClient.newBuilder().connectTimeout(timeout)
                 .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build();
     }
@@ -35,9 +37,11 @@ public final class BackendAuthClient {
             properties.load(stream);
             URI base = URI.create(properties.getProperty("backend.base-url", "http://host.docker.internal:8080").trim().replaceAll("/+$", ""));
             long seconds = Long.parseLong(properties.getProperty("backend.timeout-seconds", "3").trim());
+            long importSeconds = Long.parseLong(properties.getProperty("backend.import-timeout-seconds", "300").trim());
+            if (importSeconds <= 0) throw new IllegalArgumentException("Invalid import timeout");
             if (!("http".equals(base.getScheme()) || "https".equals(base.getScheme())) || base.getHost() == null || seconds <= 0)
                 throw new IllegalArgumentException("Invalid backend configuration");
-            return new BackendAuthClient(base, Duration.ofSeconds(seconds));
+            return new BackendAuthClient(base, Duration.ofSeconds(seconds), Duration.ofSeconds(importSeconds));
         } catch (IOException | IllegalArgumentException ex) { throw new ServletException("Invalid backend configuration", ex); }
     }
     private HttpRequest.Builder request(String path) { return HttpRequest.newBuilder(base.resolve(path)).timeout(timeout); }
@@ -47,7 +51,7 @@ public final class BackendAuthClient {
     }
     private JsonNode csrf() throws IOException {
         HttpResponse<String> response = send(request("/api/auth/csrf").GET().build());
-        if (response.statusCode() != 200) throw new IOException("Unable to obtain CSRF token");
+        if (response.statusCode() != 200) throw new BackendException(response.statusCode());
         JsonNode json = mapper.readTree(response.body());
         if (json == null || !json.path("token").isTextual() || !json.path("headerName").isTextual()) throw new IOException("Invalid CSRF response");
         return json;
@@ -76,4 +80,35 @@ public final class BackendAuthClient {
         HttpResponse<String> response = send(request("/api/auth/logout").header(csrf.path("headerName").asText(), csrf.path("token").asText()).POST(HttpRequest.BodyPublishers.noBody()).build());
         if (response.statusCode() != 204 && response.statusCode() != 401) throw new IOException("Logout service unavailable");
     }
+    public record Result(int status, JsonNode body) { }
+    public static final class BackendException extends IOException {
+        final int status;
+        BackendException(int status) { super("Backend request failed"); this.status = status; }
+    }
+    private Result result(HttpResponse<String> response) throws IOException {
+        String body = response.body();
+        return new Result(response.statusCode(), body == null || body.isBlank() ? null : mapper.readTree(body));
+    }
+    public Result get(String path) throws IOException {
+        return result(send(request(path).GET().build()));
+    }
+    public Result mutate(String method, String path, Object data) throws IOException {
+        JsonNode token = csrf();
+        HttpRequest.Builder builder = request(path).header(token.path("headerName").asText(), token.path("token").asText());
+        HttpRequest.BodyPublisher body = data == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(data));
+        if (data != null) builder.header("Content-Type", "application/json");
+        return result(send(builder.method(method, body).build()));
+    }
+    public Result upload(String path, byte[] data) throws IOException {
+        JsonNode token = csrf();
+        String boundary = "InternHub" + java.util.UUID.randomUUID().toString().replace("-", "");
+        byte[] prefix = ("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"students.csv\"\r\nContent-Type: text/csv\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] suffix = ("\r\n--" + boundary + "--\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        HttpRequest request = HttpRequest.newBuilder(base.resolve(path)).timeout(importTimeout)
+            .header(token.path("headerName").asText(), token.path("token").asText())
+            .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+            .POST(HttpRequest.BodyPublishers.concat(HttpRequest.BodyPublishers.ofByteArray(prefix), HttpRequest.BodyPublishers.ofByteArray(data), HttpRequest.BodyPublishers.ofByteArray(suffix))).build();
+        return result(send(request));
+    }
+
 }

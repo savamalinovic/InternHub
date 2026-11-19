@@ -69,7 +69,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/student/dashboard").hasRole("STUDENT")
-                        .requestMatchers(HttpMethod.GET, "/api/faculty/dashboard").hasRole("FACULTY")
+                        .requestMatchers("/api/faculty/**").hasRole("FACULTY")
                         .requestMatchers(HttpMethod.GET, "/api/company/dashboard").hasRole("COMPANY")
                         .anyRequest().denyAll())
                 .logout(logout -> logout.logoutUrl("/api/auth/logout")

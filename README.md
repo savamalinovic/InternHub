@@ -101,3 +101,23 @@ PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs 
 ```
 
 The browser check exercises login, invalid credentials, reload, logout, guest redirects and a mobile viewport in all three portals. Authentication never stores passwords or bearer tokens in browser storage. Restarting the backend expires its in-memory sessions; users sign in again.
+
+## Faculty management
+
+Sign in at `http://localhost:8081/faculty/` with `faculty.demo` / `InternHub123!`. The faculty workspace provides company account creation, activation/deactivation, student records and CSV import. Lists are paginated without search controls.
+
+Company creation also creates the company login account. Deactivating its account prevents sign-in and revokes existing backend sessions on their next request. Student creation creates the student account and record together. Student edits change profile fields; the username stays unchanged. Deletion is refused when an internship application or recommendation history references the student. This preserves history; removing an unreferenced student also removes its CV data and login account.
+
+CSV imports use UTF-8, comma separation and exactly this header:
+
+```csv
+username,password,indexNumber,firstName,lastName,email
+```
+
+A fictional example is available in [docs/examples/students.csv](docs/examples/students.csv). Passwords in that file are demonstration credentials only. CSV quoting supports embedded commas, and a UTF-8 byte-order mark is accepted. The default limits are 1 MiB and 100 student records per upload. The header is row 1; validation errors identify the affected record. Any invalid row or duplicate rejects the entire file, with no partial import. Existing students are not overwritten.
+
+New accounts require a username of up to 100 letters, digits, dots, underscores or hyphens and a password of at least eight characters, bounded to 72 UTF-8 bytes for BCrypt. Profile field limits follow the database schema. Authoritative validation and transactions run in the backend.
+
+With the backend running against local demonstration data, run `python3 scripts/verify-faculty-management.py` for faculty management integration checks. The script creates uniquely named temporary records and removes them in a finally block. The existing authentication and foundation checks remain available.
+
+For browser verification of faculty management, run `PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-faculty-browser.mjs` after the optional Playwright setup above. Run the management API and browser checks sequentially against local demonstration data. Both clean up their uniquely named test accounts.

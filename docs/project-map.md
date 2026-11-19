@@ -52,3 +52,15 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - Each JSP portal adds `BackendAuthClient`, `PortalSecurity`, `AuthFilter`, `LoginServlet` and `LogoutServlet` for session-scoped REST access, form protection and login routing.
 - Angular `auth.service.ts`, `auth.guard.ts`, `login.component.ts` and `dashboard.component.ts` provide session restoration, protected navigation and the sign-in/sign-out UI.
 - `scripts/verify-authentication.py` checks real backend sessions and database-driven revocation. `scripts/verify-authentication-browser.mjs` checks login flows in all three portals with Chromium.
+
+## Faculty management files
+
+- `backend/.../faculty/FacultyController.java` exposes company and student administration endpoints, including multipart CSV import.
+- `FacultyModels.java` defines paginated public records and password-redacted creation requests.
+- `FacultyValidation.java` validates fields before persistence; `StudentCsvReader.java` parses bounded UTF-8 CSV uploads and reports safe row errors.
+- `FacultyService.java` coordinates account/profile transactions, duplicate checks, history-preserving deletion and atomic import.
+- `FacultyRepository.java` executes parameterized JDBC queries, bounded pagination and bulk duplicate lookups.
+- `FacultyErrors.java` and `FacultyException.java` provide public validation/conflict/not-found errors without exposing database internals.
+- Faculty `ManagementServlet.java` handles administration forms and tables. `BackendAuthClient.java` provides session-scoped JSON and multipart REST requests.
+- Faculty `form.jsp`, `list.jsp`, `import.jsp`, `error.jsp` and `header.jspf` provide escaped, consistent administration views.
+- `docs/examples/students.csv` demonstrates the import format. `scripts/verify-faculty-management.py` and `scripts/verify-faculty-browser.mjs` exercise API/database and browser workflows using temporary records.
