@@ -36,7 +36,7 @@ export class AuthService {
     this.user.set(null);
   }
 
-  private withCsrf<T>(request: (headers: HttpHeaders) => Observable<T>): Observable<T> {
+  withCsrf<T>(request: (headers: HttpHeaders) => Observable<T>): Observable<T> {
     return this.http.get<CsrfToken>('/api/auth/csrf').pipe(
       switchMap(csrf => request(new HttpHeaders().set(csrf.headerName, csrf.token)))
     );

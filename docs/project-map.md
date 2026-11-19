@@ -74,3 +74,16 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - `InternshipConfiguration.java` defines the configured business clock. `RssController.java` serves the public feed; `RssWriter.java` creates XML with separate HTML/XML escaping and RSS metadata. `InternshipErrors.java` and `InternshipException.java` provide safe validation, ownership, stale-version and retained-history errors.
 - Each JSP portal's `InternshipServlet.java` renders the applicable internship pages through its existing authenticated backend client. Company forms handle creation, stale-edit conflicts, status changes and confirmed deletion; faculty views are read-only.
 - `scripts/verify-internships.py` checks ownership, data changes and RSS against PostgreSQL. `scripts/verify-internships-browser.mjs` exercises actual company forms and faculty views with temporary records.
+
+## CV and PDF files
+
+- `backend/.../cv/CvModels.java` defines the saved CV, section records, revision-bearing input, photograph and candidate responses.
+- `CvRepository.java` reads and writes the private CV tables and checks company-to-application ownership. `CvService.java` applies revision checks and transactional section/photo changes.
+- `CvValidation.java` validates bounded sections, dates and text; `CvPhotoSanitizer.java` verifies image dimensions/content and re-encodes JPEG/PNG without original metadata.
+- `StudentCvController.java` exposes owned student CV/photo operations; company CV endpoints expose authorized candidate data. `CvErrors.java`, `CvException.java` and `CvResponses.java` provide safe private responses.
+- `cv/pdf/CvPdfRenderer.java` lays out the saved data, optional portrait and paginated text using embedded fonts. `CvPdfController.java` exposes authorized student and company downloads within one database snapshot.
+- `db/migration/V3__extend_cv_profiles.sql` backfills CV identity fields and adds education/training classification.
+- `resources/fonts/` contains the DejaVu font files and their redistribution license.
+- Angular `cv.component.ts` / `cv.component.html` implement dynamic reactive forms, saved preview, text search, photo changes and PDF download.
+- Company `CandidateServlet.java`, `candidates.jsp` and `candidate-cv.jsp` provide the read-only applicant entry point, escaped CV display and authorized binary proxies.
+- `scripts/verify-cv.py` and `scripts/verify-cv-browser.mjs` exercise API/PDF and browser workflows using temporary fixture records.

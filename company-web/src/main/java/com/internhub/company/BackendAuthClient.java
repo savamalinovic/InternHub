@@ -19,12 +19,14 @@ import java.util.Properties;
 public final class BackendAuthClient {
     private final URI base;
     private final Duration timeout;
+    private final Duration documentTimeout;
     private final HttpClient client;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    private BackendAuthClient(URI base, Duration timeout) {
+    private BackendAuthClient(URI base, Duration timeout, Duration documentTimeout) {
         this.base = base;
         this.timeout = timeout;
+        this.documentTimeout = documentTimeout;
         this.client = HttpClient.newBuilder().connectTimeout(timeout)
                 .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build();
     }
@@ -35,9 +37,11 @@ public final class BackendAuthClient {
             properties.load(stream);
             URI base = URI.create(properties.getProperty("backend.base-url", "http://host.docker.internal:8080").trim().replaceAll("/+$", ""));
             long seconds = Long.parseLong(properties.getProperty("backend.timeout-seconds", "3").trim());
+            long documentSeconds = Long.parseLong(properties.getProperty("backend.document-timeout-seconds", "30").trim());
+            if (documentSeconds <= 0) throw new IllegalArgumentException("Invalid document timeout");
             if (!("http".equals(base.getScheme()) || "https".equals(base.getScheme())) || base.getHost() == null || seconds <= 0)
                 throw new IllegalArgumentException("Invalid backend configuration");
-            return new BackendAuthClient(base, Duration.ofSeconds(seconds));
+            return new BackendAuthClient(base, Duration.ofSeconds(seconds), Duration.ofSeconds(documentSeconds));
         } catch (IOException | IllegalArgumentException ex) { throw new ServletException("Invalid backend configuration", ex); }
     }
     private HttpRequest.Builder request(String path) { return HttpRequest.newBuilder(base.resolve(path)).timeout(timeout); }
@@ -90,6 +94,13 @@ public final class BackendAuthClient {
             }
         }
         return new Result(response.statusCode(), json);
+    }
+    public record BinaryResult(int status, byte[] body, String contentType) { }
+    public BinaryResult getBinary(String path) throws IOException {
+        try {
+            HttpResponse<byte[]> response = client.send(HttpRequest.newBuilder(base.resolve(path)).timeout(documentTimeout).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
+            return new BinaryResult(response.statusCode(), response.body(), response.headers().firstValue("Content-Type").orElse(""));
+        } catch (InterruptedException ex) { Thread.currentThread().interrupt(); throw new IOException("Backend request interrupted", ex); }
     }
     public Result get(String path) throws IOException { return result(send(request(path).GET().build())); }
     public Result mutate(String method, String path, Object data) throws IOException {

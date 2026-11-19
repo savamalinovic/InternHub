@@ -135,3 +135,24 @@ Open `http://localhost:8080/rss/internships.xml` for the RSS feed. It includes p
 With the local development backend running, `python3 scripts/verify-internships.py` checks company ownership, lifecycle, faculty visibility and RSS. It creates temporary companies/advertisements and removes them after the check. Run live data-mutating verification scripts sequentially against demonstration data.
 
 For the matching browser workflow check, use `PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-internships-browser.mjs` after the optional Playwright setup above. Run it from the repository root against local demonstration data; it provisions a temporary company and removes its records afterwards.
+
+## CV, photograph and PDF
+
+Open the student portal and choose **My CV**. Personal/contact fields in the CV can differ from the faculty registry record. Add education or training, work or internship experience, skills and interests, then save. The **Preview** page shows the saved document and allows searching its displayed sections; **Download PDF** always exports the entire saved CV.
+
+Save text changes before uploading or removing a photograph. Accepted images are JPEG/PNG up to 2 MiB and 2048 pixels per side, with at most 4,194,304 pixels. The backend validates image content and re-encodes it before storing it. Saving an older version produces a conflict; reload the current version before editing again.
+
+In the company portal, open one of your internships, choose **Applicant CVs**, then **View CV**. Only existing applicants to that company's internships are accessible. The seeded applications allow this flow to be tried before the application-submission milestone. The viewer provides an authorized photo and PDF download. No CV is exposed through the public internship API or RSS.
+
+PDFs are generated locally without an external service. Font files and their distribution license are bundled in `backend/src/main/resources/fonts`. Default limits allow 20 education records, 20 experience records, 50 skills and 20 interests; backend properties define supported limits.
+
+CV API/PDF verification requires test-only Python packages, separate from application runtime:
+
+```bash
+python3 -m pip install --target /tmp/internhub-pdf-tools pypdf pypdfium2 Pillow
+PYTHONPATH=/tmp/internhub-pdf-tools python3 scripts/verify-cv.py
+```
+
+Run against the local development database. The script creates temporary accounts and application fixtures, checks private access and image/PDF content, and removes its test records afterwards. Migration V3 is applied automatically during backend startup; the existing faculty/student data is preserved.
+
+For browser CV checks, run `PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-cv-browser.mjs` using the optional Playwright setup above. `python3 scripts/verify-fresh-database.py` verifies initial migrations in a temporary schema and launches a short-lived second backend; it leaves the main development schema unchanged. Run data-mutating checks sequentially.
