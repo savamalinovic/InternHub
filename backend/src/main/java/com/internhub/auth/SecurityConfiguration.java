@@ -73,6 +73,10 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PUT, "/api/student/cv").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/student/cv/photo").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.DELETE, "/api/student/cv/photo").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/student/internships", "/api/student/internships/*",
+                                "/api/student/applications", "/api/student/applications/*").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/student/internships/*/applications").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/company/applications/*/decision").hasRole("COMPANY")
                         .requestMatchers(HttpMethod.GET, "/api/company/internships/*/candidates", "/api/company/applications/*/cv",
                                 "/api/company/applications/*/cv/photo", "/api/company/applications/*/cv.pdf").hasRole("COMPANY")
                         .requestMatchers(HttpMethod.GET, "/rss/internships.xml", "/api/public/internships/*").permitAll()

@@ -16,6 +16,7 @@ import { AuthService } from './auth.service';
       </div>
       @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
       <p><a routerLink="/cv">Edit your CV</a> · <a routerLink="/cv/preview">Preview saved CV</a></p>
+      <div class="dashboard-actions"><a routerLink="/internships"><strong>Find an internship</strong><span>Search available practices by title, company and technology.</span></a><a routerLink="/applications"><strong>My applications</strong><span>Follow pending, accepted and rejected applications.</span></a></div>
       <div class="workspace-card">
         <p class="section-label">YOUR ACCOUNT</p>
         <h2>{{ message() || 'Student workspace' }}</h2>

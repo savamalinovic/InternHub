@@ -28,6 +28,10 @@ Only faculty-approved companies may sign in. Companies manage internships with d
 - External AI use must remain free and require no payment card. Credentials stay outside tracked files. A consumer Gemini subscription alone does not establish API quota; a free API tier must be verified before use. Groq's free tier is an initial configurable option, subject to verification.
 - Parameters belong in properties files. Client validation is mandatory; server validation must be efficient. Interfaces should use consistent styling and intuitive controls.
 
+## Application workflow decisions
+
+The application workflow uses one application per student and internship, with `PENDING`, `ACCEPTED`, and `REJECTED` statuses. Companies decide only pending applications; accepted and rejected decisions are final. These are implementation choices, not additional assignment requirements. A saved CV is encouraged but is not a prerequisite for applying. Company CV views always show the student's currently saved CV.
+
 ## Proposed rules awaiting confirmation
 
-The following are design proposals, not explicit assignment requirements: one application per student and internship; application statuses `pending`, `accepted`, and `rejected`; diary entries associated with an accepted application; and faculty grades from 1 to 10. Confirm these rules before implementing the corresponding workflows.
+Diary entries associated with an accepted application and faculty grades from 1 to 10 remain proposals to review when implementing practice tracking.

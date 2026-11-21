@@ -9,9 +9,11 @@ import java.util.Map;
 import java.util.Properties;
 import java.io.InputStream;
 
-@WebServlet(urlPatterns = {"/candidates", "/candidates/cv", "/candidates/photo", "/candidates/pdf"})
+@WebServlet(urlPatterns = {"/candidates", "/candidates/cv", "/candidates/photo", "/candidates/pdf", "/candidates/decision"})
 public class CandidateServlet extends HttpServlet {
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final String DECISION_FLASH = "candidateDecisionFlash";
+    private record DecisionFlash(long internshipId, int page, boolean conflict, String message) {}
     private int pageSize;
     @Override public void init() throws ServletException {
         Properties properties = new Properties();
@@ -27,7 +29,9 @@ public class CandidateServlet extends HttpServlet {
         catch (RuntimeException ex) { return null; }
     }
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
-        String path = req.getServletPath(); boolean listing = path.equals("/candidates");
+        String path = req.getServletPath();
+        if (path.equals("/candidates/decision")) { resp.sendError(405); return; }
+        boolean listing = path.equals("/candidates");
         Long id = number(req.getParameter(listing ? "internshipId" : "applicationId"), false);
         Long page = req.getParameter("page") == null ? 0L : number(req.getParameter("page"), true);
         if (id == null || page == null || page > Integer.MAX_VALUE) { resp.sendError(400); return; }
@@ -49,8 +53,55 @@ public class CandidateServlet extends HttpServlet {
             if (result.body() == null) { resp.sendError(503); return; }
             req.setAttribute(listing ? "listing" : "cv", MAPPER.convertValue(result.body(), Map.class));
             req.setAttribute(listing ? "internshipId" : "applicationId", id);
+            if (listing) {
+                HttpSession session = req.getSession(false);
+                synchronized (session) {
+                    Object value = session.getAttribute(DECISION_FLASH);
+                    if (value instanceof DecisionFlash flash && flash.internshipId() == id && flash.page() == page.intValue()) {
+                        session.removeAttribute(DECISION_FLASH);
+                        req.setAttribute("decisionMessage", flash.message());
+                        req.setAttribute("decisionConflict", flash.conflict());
+                    }
+                }
+            }
             req.getRequestDispatcher("/WEB-INF/views/" + (listing ? "candidates" : "candidate-cv") + ".jsp").forward(req, resp);
-        } catch (IOException ex) { resp.sendError(503, "The portal is temporarily unavailable. Please try again."); }
+        } catch (IOException ex) { failure(req, resp, ex); }
+    }
+    @Override protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        req.setCharacterEncoding("UTF-8");
+        if (!PortalSecurity.valid(req.getSession(false), req.getParameter("csrf"))) { resp.sendError(403); return; }
+        if (!req.getServletPath().equals("/candidates/decision")) { resp.sendError(405); return; }
+        Long applicationId = number(req.getParameter("applicationId"), false);
+        Long internshipId = number(req.getParameter("internshipId"), false);
+        Long page = req.getParameter("page") == null ? 0L : number(req.getParameter("page"), true);
+        String decision = req.getParameter("status");
+        if (applicationId == null || internshipId == null || page == null || page > Integer.MAX_VALUE
+                || !("ACCEPTED".equals(decision) || "REJECTED".equals(decision))) { resp.sendError(400); return; }
+        BackendAuthClient client = (BackendAuthClient) req.getSession(false).getAttribute(PortalSecurity.CLIENT);
+        try {
+            // Navigation fields never establish application ownership; the backend authorizes the application ID.
+            var result = client.mutate("POST", "/api/company/applications/" + applicationId + "/decision", Map.of("status", decision));
+            if (result.status() == 409) {
+                redirect(req, resp, internshipId, page.intValue(), true,
+                        "This application has already been decided. The list has been refreshed; no decision was changed.");
+                return;
+            }
+            if (!status(req, resp, result.status())) return;
+            if (result.body() == null || !result.body().path("internship").path("id").canConvertToLong()
+                    || result.body().path("internship").path("id").asLong() < 1) { resp.sendError(503); return; }
+            long actualInternshipId = result.body().path("internship").path("id").asLong();
+            redirect(req, resp, actualInternshipId, actualInternshipId == internshipId ? page.intValue() : 0, false,
+                    "ACCEPTED".equals(decision) ? "Application accepted." : "Application rejected.");
+        } catch (IOException ex) { failure(req, resp, ex); }
+    }
+    private void redirect(HttpServletRequest req, HttpServletResponse resp, long internshipId, int page, boolean conflict, String message) {
+        req.getSession(false).setAttribute(DECISION_FLASH, new DecisionFlash(internshipId, page, conflict, message));
+        resp.setStatus(HttpServletResponse.SC_SEE_OTHER);
+        resp.setHeader("Location", req.getContextPath() + "/candidates?internshipId=" + internshipId + "&page=" + page);
+    }
+    private void failure(HttpServletRequest req, HttpServletResponse resp, IOException exception) throws IOException {
+        if (exception instanceof BackendAuthClient.BackendException backend && !status(req, resp, backend.status)) return;
+        resp.sendError(503, "The portal is temporarily unavailable. Please try again.");
     }
     private boolean status(HttpServletRequest req, HttpServletResponse resp, int status) throws IOException {
         if (status == 200) return true;

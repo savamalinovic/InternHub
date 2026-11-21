@@ -38,3 +38,9 @@ table { width: 100%; min-width: 600px; border-collapse: collapse; } th, td { pad
 .internship-form button { justify-self: start; margin-top: 1rem; } .check { display: block; margin-bottom: 1rem; } input[type="checkbox"] { width: auto; } .preserve { white-space: pre-wrap; overflow-wrap: anywhere; } .details { margin-bottom: 1rem; }
 a:focus-visible, textarea:focus-visible, select:focus-visible, .table-scroll:focus-visible { outline: 3px solid #8bbd9c; outline-offset: 3px; }
 @media (max-width: 680px) { .header-inner { flex-wrap: wrap; padding: 1rem 0; } .header-inner nav { width: 100%; } }
+.candidate-table { min-width: 740px; }
+.candidate-name { max-width: 20rem; overflow-wrap: anywhere; }
+.candidate-decision { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 11rem; }
+.candidate-decision button { padding: .65rem .85rem; }
+.candidate-decision .secondary { background: #fff; color: #155c4c; border: 1px solid #155c4c; }
+.pagination { flex-wrap: wrap; }

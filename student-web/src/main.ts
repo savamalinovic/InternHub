@@ -6,11 +6,17 @@ import { authGuard } from './app/auth.guard';
 import { DashboardComponent } from './app/dashboard.component';
 import { CvComponent } from './app/cv.component';
 import { LoginComponent } from './app/login.component';
+import { InternshipListComponent } from './app/internship-list.component';
+import { InternshipDetailComponent } from './app/internship-detail.component';
 
 bootstrapApplication(AppComponent, { providers: [provideHttpClient(), provideRouter([
   { path: 'login', component: LoginComponent },
   { path: 'cv', component: CvComponent, canActivate: [authGuard] },
   { path: 'cv/preview', component: CvComponent, canActivate: [authGuard] },
+  { path: 'internships', component: InternshipListComponent, canActivate: [authGuard] },
+  { path: 'internships/:id', component: InternshipDetailComponent, canActivate: [authGuard] },
+  { path: 'applications', component: InternshipListComponent, data: { history: true }, canActivate: [authGuard] },
+  { path: 'applications/:id', component: InternshipDetailComponent, data: { history: true }, canActivate: [authGuard] },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   { path: '**', redirectTo: 'dashboard' }
