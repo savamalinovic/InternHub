@@ -1,12 +1,13 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
+  imports: [RouterLink],
   template: `
     <section class="workspace">
       <div class="workspace-heading">
@@ -14,6 +15,7 @@ import { AuthService } from './auth.service';
         <button class="secondary" type="button" (click)="logout()" [disabled]="pending()">{{ pending() ? 'Signing out…' : 'Sign out' }}</button>
       </div>
       @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+      <p><a routerLink="/cv">Edit your CV</a> · <a routerLink="/cv/preview">Preview saved CV</a></p>
       <div class="workspace-card">
         <p class="section-label">YOUR ACCOUNT</p>
         <h2>{{ message() || 'Student workspace' }}</h2>

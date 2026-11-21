@@ -2,3 +2,5 @@
 .field-help{font-size:12px;color:#728079;margin:7px 0 0;line-height:1.5}
 
 h1 { overflow-wrap: anywhere; }
+.cv-workspace .workspace-card{max-width:850px}.cv-workspace label{font-size:14px}.cv-workspace textarea,.cv-workspace select{width:100%;border:1px solid #cbd8cc;border-radius:4px;padding:12px;font:inherit;background:white}.cv-workspace fieldset{border:1px solid #dfe5dd;margin:20px 0;padding:20px}.cv-workspace form button{width:auto;display:inline-flex;margin-top:16px}.cv-workspace .cv-photo{width:120px;height:120px;object-fit:cover;border-radius:4px}.cv-sheet h3{border-bottom:1px solid #dfe5dd;padding-bottom:8px;margin-top:30px}.preserve{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:700px){.header-inner nav{font-size:12px}.portal-label{display:none}}
+.header-inner nav{display:flex;align-items:center;gap:.5rem;font-size:.875rem;flex-wrap:wrap}.header-inner nav a{color:#155c4c}@media(max-width:700px){.header-inner{height:auto;min-height:68px;flex-wrap:wrap;gap:12px;padding-top:14px;padding-bottom:14px}.header-inner nav{width:100%;font-size:.875rem}}

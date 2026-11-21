@@ -72,3 +72,15 @@ Advertisements referenced by applications or recommendation history cannot be ph
 Public availability requires a published advertisement, an active company account, and an end date on or after the business date in the configured Europe/Sarajevo time zone. This rule applies consistently to the public detail API and RSS. The public DTO contains advertisement and company-name information, without account credentials, student data or company contact records.
 
 `GET /rss/internships.xml` publishes RSS 2.0 with a configurable bound on recent available advertisements (50 by default). Items are ordered and dated using the stored creation timestamp. Feed item links resolve to working public JSON detail resources under `/api/public/internships/{id}`. The channel website URL and public backend base URL are separately configurable. No RSS reader is part of this milestone.
+
+## CV, photographs and PDF
+
+Each student's faculty registry record remains separate from the editable CV identity and contact fields. A new CV starts with registry defaults and revision zero; saving creates the profile and its sections atomically. Subsequent saves replace bounded section lists under a revision check. Photo changes share the revision counter, so stale forms cannot overwrite a newer CV. Education includes both formal education and training; experience distinguishes work and internships. Entries are read in reverse chronological order.
+
+Migration V3 backfills existing CV identity fields from the student registry and adds education/training classification. Text sections, normalized skills and photo bytes remain in the shared database. Photos are bounded JPEG/PNG uploads: dimensions are inspected before decoding, the image is decoded and re-encoded without original metadata, and both input and stored output sizes are bounded. SVG and other formats are rejected.
+
+Students can read and change only their own CV. Companies can read a CV, photo or PDF only through an existing application to an internship owned by that company, regardless of the application's decision status. The read-only candidate list is the entry point for this milestone; application submission and decisions belong to milestone 6. Every binary response follows the same authorization checks and is not publicly cached.
+
+The Angular editor uses reactive forms with repeatable education, experience, skill and interest sections. Its separate saved preview supports text search; downloads always contain the complete saved document. Photo controls require a saved CV without pending edits. Company JSP views escape CV text and proxy authorized photo/PDF bytes through the existing server-side session.
+
+PDF generation runs locally with Apache PDFBox and embedded, licensed DejaVu Sans fonts. The Europass-style document uses personal information, education/training, work/internship experience, skills and interests with automatic wrapping and page breaks. Bosnian Latin and Cyrillic text are supported; unavailable font glyphs use a fallback marker while the original database text remains unchanged. The PDF endpoints read CV data and the optional photo in one repeatable-read snapshot.

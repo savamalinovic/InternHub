@@ -1,14 +1,14 @@
 # Milestone plan
 
-Milestones 1 through 3 were reviewed and merged. Milestone 4 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 through 4 were reviewed and merged. Milestone 5 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
 | 1 | Foundation | COMPLETE | Establish the four application foundations, local PostgreSQL and Tomcat setup, initial data model, configuration and documentation. Verify builds and integration. |
 | 2 | Authentication | COMPLETE | Role-based login, account status and backend authorization for the three portals. |
 | 3 | Faculty management | COMPLETE | Company and student CRUD, company account activation, and student CSV import. |
-| 4 | Internships and RSS | AWAITING_REVIEW | Company internship CRUD, faculty overview and backend RSS feed. |
-| 5 | CV and PDF | PLANNED | Student Europass CV and photo, company CV viewing and PDF download. |
+| 4 | Internships and RSS | COMPLETE | Company internship CRUD, faculty overview and backend RSS feed. |
+| 5 | CV and PDF | AWAITING_REVIEW | Student Europass CV and photo, company CV viewing and PDF download. |
 | 6 | Applications | PLANNED | Student search, filters, application and complete history; company applicant decisions. |
 | 7 | Practice tracking | PLANNED | Weekly diaries, company feedback and faculty grades. |
 | 8 | Recommendations | PLANNED | Configurable free AI integration, scoring, ranking and student recommendation cards. |
@@ -20,7 +20,7 @@ Confirm the proposed one-application rule, status values, association of diaries
 
 ## Open issue
 
-Repository access is available. Internship management and RSS are the current milestone.
+Repository access is available. CV editing, photographs and PDF generation are the current milestone.
 
 ## Dependencies and completion criteria
 
@@ -74,3 +74,15 @@ Repository access is available. Internship management and RSS are the current mi
 - RSS item links currently expose public JSON advertisement details; the student detail page belongs to milestone 6. Physical mobile-device and HTTPS checks remain pending. The configurable feed cap defaults to 50 available records.
 
 Next step after review: milestone 5, Europass CV sections, photo upload and PDF generation.
+
+## CV and PDF verification — 2026-11-19
+
+- Backend packaging passed all 58 tests, including CV validation, optimistic writes, application-linked authorization, real HTTP role/CSRF/upload handling, photo decoding/re-encoding and PDF Unicode/photo/pagination checks. Focused PDF tests also passed after the final layout spacing adjustment.
+- Angular production build and company WAR packaging passed. Migration V3 successfully upgraded the existing demonstration database; a separate empty-schema startup also applied V1/V2/V3 and verified the backfilled seeded CV fields.
+- Live PostgreSQL/API checks passed complete section persistence, registry separation, stale/conflicting saves, PNG/JPEG upload/removal, invalid content and excessive dimensions, metadata stripping, private company access across all application statuses, and PDF downloads with embedded photo and extracted Bosnian Latin/Cyrillic text.
+- Actual generated PDFs were rendered and inspected: the regular fixture fits one page; long content continues across three pages with repeat headers and page numbers.
+- Chromium passed dynamic section input/save/reload, dirty-form photo protection, upload/removal, two-tab stale edits and explicit reload, saved-preview search, literal text rendering, student/company PDF downloads and mobile layouts at 390-by-844. Preview screenshots were inspected.
+- Existing authentication, faculty account management, internship/RSS and foundation integration checks remain passing. All temporary accounts/application fixtures and the migration-probe schema were removed.
+- CV exports are a local Europass-style implementation, with no external Europass service integration. Unsupported font glyphs use a fallback marker. Real mobile-device/HTTPS testing remains pending. Applicant listing is read-only; applying and decisions belong to milestone 6.
+
+Next step after review: milestone 6, student internship search/filtering, application history and company decisions.
