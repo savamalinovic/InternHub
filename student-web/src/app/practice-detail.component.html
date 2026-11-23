@@ -1,0 +1,75 @@
+<section class="workspace internship-workspace practice-workspace">
+  <p><a class="text-link" routerLink="/practices" [queryParams]="backQuery">Back to my practices</a></p>
+  @if (detailError()) { <div class="alert" role="alert"><p>{{ detailError() }}</p><button class="secondary" type="button" (click)="refreshDetails()">Reload practice</button></div> }
+  @if (detailLoading()) { <p role="status">Loading practice…</p> }
+  @if (detail(); as data) {
+    <div class="workspace-heading"><div><p class="eyebrow">MY PRACTICE</p><h1>{{ data.practice.title }}</h1><p>{{ data.practice.companyName }}</p></div><a class="text-link" [routerLink]="['/applications', data.practice.applicationId]">View my application</a></div>
+    <dl class="internship-facts practice-period"><div><dt>Starts</dt><dd>{{ data.practice.startDate | date:'d MMMM y' }}</dd></div><div><dt>Ends</dt><dd>{{ data.practice.endDate | date:'d MMMM y' }}</dd></div></dl>
+
+    <section class="practice-evaluations" aria-labelledby="evaluation-heading">
+      <div class="practice-section-heading"><h2 id="evaluation-heading">Feedback and evaluations</h2><button class="secondary" type="button" (click)="refreshDetails()" [disabled]="detailLoading() || pending()">Refresh feedback</button></div>
+      <p class="table-help">Grades use a scale from {{ data.gradeMin }} to {{ data.gradeMax }}. Company and faculty evaluations are recorded separately.</p>
+      <div class="evaluation-grid">
+        <article class="evaluation-card"><h3>Company feedback</h3>
+          @if (data.companyEvaluation.revision > 0) {
+            <p class="evaluation-grade">{{ data.companyEvaluation.grade !== null ? 'Grade: ' + data.companyEvaluation.grade : 'No grade provided' }}</p>
+            <p class="preserve">{{ data.companyEvaluation.feedback || 'No comment provided.' }}</p>
+            <p class="evaluation-date">Updated {{ data.companyEvaluation.updatedAt | date:'d MMM y, HH:mm' }}</p>
+          } @else { <p>No company feedback recorded yet.</p> }
+        </article>
+        <article class="evaluation-card"><h3>Faculty evaluation</h3>
+          @if (data.facultyEvaluation.revision > 0) {
+            <p class="evaluation-grade">Grade: {{ data.facultyEvaluation.grade }}</p><p class="preserve">{{ data.facultyEvaluation.feedback || 'No comment provided.' }}</p>
+            <p class="evaluation-date">Updated {{ data.facultyEvaluation.updatedAt | date:'d MMM y, HH:mm' }}</p>
+          } @else { <p>No faculty evaluation recorded yet.</p> }
+        </article>
+      </div>
+    </section>
+
+    <section class="diary-section" aria-labelledby="diary-heading">
+      <h2 id="diary-heading">Weekly diary</h2><p>Describe the work you completed each week. Your company and faculty can review these entries.</p>
+      <form class="catalog-search practice-search" [formGroup]="searchForm" (ngSubmit)="search()" aria-label="Diary search">
+        <div class="search-field"><label for="entry-query">Search activities</label><input id="entry-query" type="search" formControlName="q" maxlength="100" placeholder="Activity text" [attr.aria-invalid]="searchForm.controls.q.invalid && searchForm.controls.q.touched">
+          @if (searchForm.controls.q.invalid && searchForm.controls.q.touched) { <p class="field-error">Enter no more than 100 characters.</p> }
+        </div><div class="search-actions"><button type="submit">Search entries</button><button class="secondary" type="button" (click)="resetSearch()">Reset search</button></div>
+      </form>
+      @if (entriesError()) { <div class="alert" role="alert"><p>{{ entriesError() }}</p><button class="secondary" type="button" (click)="refreshEntries()">Reload entries</button></div> }
+      <div [attr.aria-busy]="entriesLoading()">
+        @if (entriesLoading()) { <p role="status">Loading diary entries…</p> }
+        @if (entries(); as page) {
+          <p class="result-summary" role="status">{{ page.totalElements }} {{ page.totalElements === 1 ? 'entry' : 'entries' }} found</p>
+          @if (page.items.length) {
+            <p class="table-help">Scroll sideways to see all columns on a small screen.</p>
+            <div class="table-scroll" role="region" aria-label="Weekly diary entries" tabindex="0"><table class="catalog-table diary-table"><caption class="visually-hidden">Weekly diary entries, latest week first</caption>
+              <thead><tr><th scope="col">Week starting</th><th scope="col">Activities</th><th scope="col">Updated</th><th scope="col">Edit</th></tr></thead>
+              <tbody>@for (entry of page.items; track entry.id) {
+                <tr><td class="period-cell">{{ entry.weekStart | date:'d MMM y' }}</td><td class="preserve diary-activities">{{ entry.activities }}</td><td class="period-cell">{{ entry.updatedAt | date:'d MMM y, HH:mm' }}</td><td><button class="secondary" type="button" (click)="edit(entry)" [disabled]="pending()" [attr.aria-label]="'Edit entry for ' + entry.weekStart">Edit entry</button></td></tr>
+              }</tbody>
+            </table></div>
+          } @else { <div class="empty-state"><h3>{{ page.totalElements ? 'No entries on this page.' : 'No diary entries found.' }}</h3><p>Try another search or add a weekly entry below.</p></div> }
+          <nav class="catalog-pagination" aria-label="Diary pages"><button class="secondary" type="button" (click)="pageTo(page.page - 1)" [disabled]="page.page === 0 || entriesLoading()">Previous</button><span>Page {{ page.page + 1 }} of {{ page.totalPages || 1 }}</span><button class="secondary" type="button" (click)="pageTo(page.page + 1)" [disabled]="page.page + 1 >= page.totalPages || entriesLoading()">Next</button></nav>
+        }
+      </div>
+    </section>
+
+    <section class="diary-editor" id="entry-editor" aria-labelledby="entry-editor-heading">
+      <div class="practice-section-heading"><h2 id="entry-editor-heading">{{ editing() ? 'Edit weekly entry' : 'New weekly entry' }}</h2><button class="secondary" type="button" (click)="newEntry()" [disabled]="pending()">New entry</button></div>
+      @if (editorError()) { <div class="alert" role="alert"><p>{{ editorError() }}</p>
+        @if (conflict()) { <button class="secondary" type="button" (click)="reloadCurrentEntry()" [disabled]="pending()">Reload current entry</button><p>Reloading replaces your draft with the latest saved text. Copy any changes you want to keep first.</p> }
+      </div> }
+      @if (success()) { <p class="success-notice" role="status">{{ success() }}</p> }
+      <form [formGroup]="form" (ngSubmit)="save()" aria-label="Weekly entry editor">
+        <label for="entry-week">Week starting</label><input id="entry-week" type="date" formControlName="weekStart" [readOnly]="editing()" [attr.aria-invalid]="form.controls.weekStart.invalid && form.controls.weekStart.touched" aria-describedby="week-help">
+        <p class="field-help" id="week-help">Choose the Monday of a week that overlaps your practice period. One entry is allowed per week. To use another week, choose New entry.</p>
+        @if (form.controls.weekStart.touched && form.controls.weekStart.invalid) { <p class="field-error">Choose a Monday in a week that overlaps {{ data.practice.startDate | date:'d MMM y' }} to {{ data.practice.endDate | date:'d MMM y' }}.</p> }
+        <label for="entry-activities">Activities</label><textarea id="entry-activities" formControlName="activities" maxlength="5000" rows="8" [attr.aria-invalid]="form.controls.activities.invalid && form.controls.activities.touched" aria-describedby="activities-help"></textarea>
+        <p class="field-help" id="activities-help">Describe your weekly work in up to 5,000 characters.</p>
+        @if (form.controls.activities.touched && form.controls.activities.invalid) { <p class="field-error">Activities are required and must contain no more than 5,000 characters.</p> }
+        <div class="diary-actions"><button type="submit" [disabled]="pending() || conflict()">{{ pending() ? 'Please wait…' : 'Save entry' }}</button></div>
+        @if (editing()) {
+          <div class="delete-entry"><label class="checkbox-label"><input type="checkbox" formControlName="confirmDelete">Confirm deletion</label><p class="field-help">This removes the selected week's entry.</p><button class="danger" type="button" (click)="deleteEntry()" [disabled]="pending() || conflict() || !form.controls.confirmDelete.value">Delete entry</button></div>
+        }
+      </form>
+    </section>
+  }
+</section>

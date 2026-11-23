@@ -26,7 +26,7 @@
             <dl class="application-facts"><div><dt>Applied</dt><dd>{{ application.appliedAt | date:'d MMMM y, HH:mm' }}</dd></div>@if (application.decidedAt) { <div><dt>Decision recorded</dt><dd>{{ application.decidedAt | date:'d MMMM y, HH:mm' }}</dd></div> }</dl>
           }
           @if (status === 'PENDING') { <p>Your application is awaiting a company decision.</p> }
-          @if (status === 'ACCEPTED') { <p>The company accepted your application.</p> }
+          @if (status === 'ACCEPTED') { <p>The company accepted your application.</p><p><a class="text-link" [routerLink]="['/practices', data.application?.id || data.internship.applicationId]">Open practice diary</a></p> }
           @if (status === 'REJECTED') { <p>The company declined your application. It remains available in your history.</p> }
           @if (!history && (data.application?.id || data.internship.applicationId); as applicationId) { <a class="text-link" [routerLink]="['/applications', applicationId]">View my application</a> }
         } @else if (data.internship.available && !history) {

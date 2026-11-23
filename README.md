@@ -175,3 +175,22 @@ PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs 
 ```
 
 Both checks create temporary accounts and advertisements and remove them afterwards. The API check includes competing submissions/decisions using independent sessions. The browser check covers actual student filters, application forms, company decisions, stale tabs, closed/inactive history and a 390-by-844 viewport. Optional `SCREENSHOT_DIR=/tmp/internhub-applications-screenshots` saves browser screenshots outside the repository.
+
+## Practice diaries, evaluations and company password
+
+Students open **My practices** or **Open practice diary** on an accepted application. Search practices by title, open a diary, and choose the Monday of a week that overlaps the practice period. Save activities, edit an existing week, or confirm its deletion. Search activities and page through entries. If another tab has changed an entry, the draft remains visible until **Reload current entry** is selected. Copy any unsaved text before reloading.
+
+Company and faculty portals provide **Practices → View diary**. Both can read the diary and the two independent evaluations. The company records feedback with an optional grade; faculty records a grade with optional feedback. The default grade range is 1–10 and can be changed in backend properties. Students see both results and can use **Refresh feedback** without changing their diary draft. These pages remain available after an advertisement closes; student/faculty history also remains after company deactivation.
+
+Companies open **Change password**, enter the current password and confirm a different new password. The successful change signs out the current portal and revokes other old sessions on their next request. Sign in using the new password. Passwords are not returned in forms or responses, and the existing BCrypt length limit of 72 UTF-8 bytes applies.
+
+The seeded accepted **Java Backend Internship** provides a diary to try. New accepted applications appear automatically. Migration V5 applies during backend startup and preserves existing accounts, applications, diaries and evaluations. No external service is used by these features.
+
+With all applications running, run these checks sequentially against local demonstration data:
+
+```bash
+python3 scripts/verify-tracking.py
+PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-tracking-browser.mjs
+```
+
+The checks create and remove temporary accounts, applications, diaries and evaluations. Password changes affect only temporary test companies. Optional `SCREENSHOT_DIR=/tmp/internhub-tracking-screenshots` saves mobile screenshots outside the repository.

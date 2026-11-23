@@ -23,7 +23,8 @@ final class AccountStatusFilter extends OncePerRequestFilter {
         if (authentication != null && authentication.getPrincipal() instanceof AccountPrincipal principal) {
             var account = accounts.findById(principal.id());
             if (account.isEmpty() || !account.get().active() || account.get().role() != principal.role()
-                    || !account.get().username().equals(principal.username())) {
+                    || !account.get().username().equals(principal.username())
+                    || account.get().credentialVersion() != principal.credentialVersion()) {
                 var session = request.getSession(false);
                 if (session != null) {
                     session.invalidate();

@@ -1,6 +1,6 @@
 # Milestone plan
 
-Milestones 1 through 5 were reviewed and merged. Milestone 6 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 through 6 were reviewed and merged. Milestone 7 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
@@ -9,18 +9,18 @@ Milestones 1 through 5 were reviewed and merged. Milestone 6 is implemented and 
 | 3 | Faculty management | COMPLETE | Company and student CRUD, company account activation, and student CSV import. |
 | 4 | Internships and RSS | COMPLETE | Company internship CRUD, faculty overview and backend RSS feed. |
 | 5 | CV and PDF | COMPLETE | Student Europass CV and photo, company CV viewing and PDF download. |
-| 6 | Applications | AWAITING_REVIEW | Student search, filters, application and complete history; company applicant decisions. |
-| 7 | Practice tracking | PLANNED | Weekly diaries, company feedback, faculty grades and company password changes. |
+| 6 | Applications | COMPLETE | Student search, filters, application and complete history; company applicant decisions. |
+| 7 | Practice tracking | AWAITING_REVIEW | Weekly diaries, company feedback, faculty grades and company password changes. |
 | 8 | Recommendations | PLANNED | Configurable free AI integration, scoring, ranking and student recommendation cards. |
 | 9 | Final validation and submission | PLANNED | End-to-end validation, test data, data model and submission readiness. |
 
 ## Decisions to confirm
 
-Application workflow uses the existing unique student/internship constraint and PENDING/ACCEPTED/REJECTED statuses, with final company decisions. Review association of diaries with accepted applications and faculty grade scale when implementing practice tracking. Verify availability, quota and no-card eligibility of the selected AI API at integration time; a Gemini consumer subscription does not establish API quota.
+Application workflow uses the existing unique student/internship constraint and PENDING/ACCEPTED/REJECTED statuses, with final company decisions. Diaries use accepted applications and Monday-starting weeks that overlap the practice dates; the default configurable grade scale is 1–10. These workflow choices are documented in requirements and architecture. Verify availability, quota and no-card eligibility of the selected AI API at integration time; a Gemini consumer subscription does not establish API quota.
 
 ## Open issue
 
-Repository access is available. Student catalog, application history and company decisions are implemented and awaiting review. Company password changes remain required and are scheduled with practice tracking.
+Repository access is available. Weekly diaries, company/faculty evaluations and company password changes are implemented and awaiting review. AI API availability and free quota remain for milestone 8.
 
 ## Dependencies and completion criteria
 
@@ -97,3 +97,14 @@ Next step after review: milestone 6, student internship search/filtering, applic
 - Final company decisions, a single application per student/internship, no CV prerequisite and current saved CV/current advertisement views are documented implementation choices. Withdrawal, decision reversal and immutable submission snapshots are not included. Real mobile-device and HTTPS deployment checks remain pending.
 
 Next step after review: milestone 7, weekly diaries, company feedback, faculty grades and company password changes.
+
+## Practice tracking and password verification — 2026-11-23
+
+- Final backend packaging passed all 97 tests: 72 existing tests, 17 tracking service/real HTTP tests and eight password service/HTTP tests. Decimal JSON grades/revisions are rejected instead of truncated. The HTTP suites mock domain services/repositories; persistence and concurrent requests were verified separately against local PostgreSQL. Angular production build and both JSP WAR packages passed; the company WAR was rebuilt after final password validation changes.
+- Live tracking checks passed accepted-only ownership, Monday/overlapping-period validation, required/bounded activities, literal activity search, pagination, role/CSRF isolation, competing updates and delete/recreate revision protection. Separate company/faculty evaluation creation, stale conflicts, grade bounds and closed/inactive retention passed.
+- Password checks passed current-password verification, UTF-8 byte limits, private/redacted responses and request logging, persisted hash/version changes, current-session invalidation, revocation of independent existing sessions, old-password rejection and fresh new-password login.
+- Chromium passed actual student diary create/edit/delete, search/pagination/reload/back query state and preserved stale drafts; company/faculty diary review, independent evaluations and stale evaluation forms; portal CSRF rejection; password confirmation, nonblank/byte limits, blank error-state fields and session revocation. Mobile layouts at 390-by-844 had no page overflow or runtime errors. Screenshots from all three portals were inspected. The browser workflow passed again after the final password-form validation update.
+- Existing authentication/session, faculty administration/CSV, internship/RSS, CV/photo/PDF, application and foundation integration checks passed. Migration V5 upgraded the existing database and empty-schema V1–V5 startup passed. Temporary fixture accounts, applications, diaries, evaluations and probe schemas were removed.
+- Accepted-only tracking, Monday-starting overlapping weeks and the configurable default grade scale 1–10 are implementation choices. Future weeks are allowed, and diary/evaluation records remain editable; no practice-finalization state is implemented. Real mobile-device and HTTPS deployment checks remain pending.
+
+Next step after review: milestone 8, a verified free AI API, validated compatibility scores/explanations and up to five recommendation cards.

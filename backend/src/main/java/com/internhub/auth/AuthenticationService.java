@@ -29,7 +29,7 @@ public class AuthenticationService {
             throw new BadCredentialsException("Invalid credentials");
         }
         var user = account.get();
-        var principal = new AccountPrincipal(user.id(), user.username(), user.role());
+        var principal = new AccountPrincipal(user.id(), user.username(), user.role(), user.credentialVersion());
         return UsernamePasswordAuthenticationToken.authenticated(principal, null,
                 List.of(new SimpleGrantedAuthority("ROLE_" + user.role().name())));
     }

@@ -8,6 +8,8 @@ import { CvComponent } from './app/cv.component';
 import { LoginComponent } from './app/login.component';
 import { InternshipListComponent } from './app/internship-list.component';
 import { InternshipDetailComponent } from './app/internship-detail.component';
+import { PracticeListComponent } from './app/practice-list.component';
+import { PracticeDetailComponent } from './app/practice-detail.component';
 
 bootstrapApplication(AppComponent, { providers: [provideHttpClient(), provideRouter([
   { path: 'login', component: LoginComponent },
@@ -17,6 +19,8 @@ bootstrapApplication(AppComponent, { providers: [provideHttpClient(), provideRou
   { path: 'internships/:id', component: InternshipDetailComponent, canActivate: [authGuard] },
   { path: 'applications', component: InternshipListComponent, data: { history: true }, canActivate: [authGuard] },
   { path: 'applications/:id', component: InternshipDetailComponent, data: { history: true }, canActivate: [authGuard] },
+  { path: 'practices', component: PracticeListComponent, canActivate: [authGuard] },
+  { path: 'practices/:id', component: PracticeDetailComponent, canActivate: [authGuard] },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   { path: '**', redirectTo: 'dashboard' }

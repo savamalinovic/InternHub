@@ -14,7 +14,7 @@
 
 ## Planned capabilities
 
-Authentication, account management, advertisements/RSS, CV/PDF and internship applications have corresponding implementation sections below. Diaries, evaluations and AI recommendations remain planned. Consult the milestone plan for current review status.
+Authentication, account management, advertisements/RSS, CV/PDF, internship applications and practice tracking have corresponding implementation sections below. AI recommendations remain planned. Consult the milestone plan for current review status.
 
 ## Important foundation files
 
@@ -97,3 +97,13 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - Angular `internship.models.ts` defines API response types. `internship-list.component.ts` / `.html` implement catalog/history tables with URL-based search, filters and pagination. `internship-detail.component.ts` / `.html` implement available-advertisement details, application submission and historical application details.
 - Company `CandidateServlet.java` and `candidates.jsp` add CSRF-protected accept/reject forms, redirect-after-submit and readable stale-decision messages.
 - `ApplicationServiceTest.java` and `ApplicationHttpTest.java` cover business and servlet/security boundaries. `scripts/verify-applications.py` checks real PostgreSQL behavior and concurrent requests; `scripts/verify-applications-browser.mjs` checks the complete mobile browser workflow.
+
+## Practice tracking and password files
+
+- `backend/.../tracking/TrackingModels.java` defines placements, entries, separate evaluations, write revisions and pages. `TrackingRepository.java` implements role-scoped reads, literal searches and revision-checked SQL writes; `TrackingService.java` validates accepted ownership, weekly periods, text and grades within transactions.
+- `TrackingController.java` exposes the three role-specific tracking APIs. `TrackingException.java`, `TrackingErrors.java` and `TrackingResponses.java` provide safe private responses. `TrackingServiceTest.java` and `TrackingHttpTest.java` cover business and HTTP/security boundaries.
+- `backend/.../auth/PasswordChangeService.java` checks the current password and changes the hash/version atomically. `CompanyPasswordController.java` exposes the CSRF-protected change and ends the current session. `AccountPrincipal.java`, `AuthenticationService.java`, `AccountRepository.java` and `AccountStatusFilter.java` carry and validate private credential versions. Password service/HTTP tests cover validation, redaction, role/CSRF checks and session revocation.
+- `db/migration/V5__extend_practice_tracking.sql` preserves existing data while adding credential/record revisions and the persistent diary counter.
+- Angular `practice.models.ts`, `practice-list.component.ts` / `.html` and `practice-detail.component.ts` / `.html` implement accepted placements, searchable paginated diary forms, draft-preserving conflicts and separate feedback panels.
+- Both JSP portals add `PracticeServlet.java`, `practice-list.jsp` and `practice-detail.jsp` for diary review and their own evaluation forms. Company `PasswordServlet.java`, `password.jsp` and `assets/password.js` implement password confirmation, bounded input and a fresh sign-in after success.
+- `scripts/verify-tracking.py` exercises actual PostgreSQL persistence, competing changes, delete/recreate protection, access rules and credential revocation. `scripts/verify-tracking-browser.mjs` exercises actual forms and mobile layouts across all three portals.

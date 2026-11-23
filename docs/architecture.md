@@ -41,7 +41,7 @@ erDiagram
 
 RSS is served by the backend. The recommendation integration will send a textual CV and descriptions of all internships to a configurable free AI API, validate scores and explanations, and rank available internships for the student. Requests may be split to fit provider limits. Free access without a payment card and actual API quota must be confirmed during integration; a consumer Gemini subscription does not itself provide API quota. Groq's free tier is an initial option, with no model fixed in advance. AI credentials belong in ignored local configuration.
 
-Authentication, administration, advertisements, CV/PDF and application workflows are implemented in their corresponding milestones. Practice tracking and AI recommendations remain planned.
+Authentication, administration, advertisements, CV/PDF, applications and practice tracking are implemented in their corresponding milestones. AI recommendations remain planned.
 
 ## Authentication and authorization
 
@@ -51,7 +51,7 @@ Spring Security stores authentication in an HTTP session, with a configurable 30
 
 The Angular guard restores the session before opening the student dashboard. JSP portals keep a separate backend HTTP client and cookie store inside each portal session; credentials and backend cookies are never placed in rendered HTML. Portal forms have their own CSRF tokens, and each protected page revalidates its identity through the backend. The backend checks the account's active flag and role on authenticated requests; revocation invalidates the existing session.
 
-Username input is bounded to 100 characters. Password input is bounded to 128 characters and 72 UTF-8 bytes, matching BCrypt's input bound. These are validation limits rather than a new password-strength policy; password changes belong to a later milestone.
+Username input is bounded to 100 characters. Password input is bounded to 128 characters and 72 UTF-8 bytes, matching BCrypt's input bound. Company password changes recheck the current password under an account lock, replace its BCrypt hash and increment a persistent credential version. Session principals carry that version privately; identity responses omit it. Revalidation rejects sessions with an older version, including a login that raced a password change. The successful change invalidates the current backend/portal sessions and requires a new sign-in. Already executing requests are not forcibly interrupted.
 
 ## Faculty account management
 
@@ -96,3 +96,15 @@ Companies may accept or reject only their own pending applications. Final decisi
 Student history is scoped by student identity and retains pending, accepted and rejected applications even after advertisements become unavailable or companies are deactivated. Its detail endpoint reads the retained advertisement directly rather than using the available-catalog endpoint. The document displays current advertisement fields and current availability; it is not an immutable copy of the original advertisement. Application and decision timestamps remain attached to the application. Migration V4 adds an index for each student's ordered history.
 
 Angular catalog/history routes store search, filter and page values in URL query parameters. Company JSP decision forms use portal CSRF protection in addition to the backend session token. Successful decisions redirect to the internship's applicant list; stale decisions display a conflict without replacing the existing result. Private application responses use `Cache-Control: no-store`.
+
+## Weekly diaries and evaluations
+
+Accepted applications identify practice placements. The tracking API scopes students to their own placements, companies to placements for their internships, and faculty to all accepted placements. These checks do not depend on current advertisement availability, so closing or archiving an advertisement leaves diaries readable. Deactivated company sessions are revoked, while students and faculty retain the saved history.
+
+A diary contains at most one entry per application/week. The week starts on Monday and must overlap the current internship date range; activities contain bounded, nonblank text. Students can create, update or delete entries. Companies and faculty have read-only diary access. Student placement lists search titles and diary lists search activities with literal, parameterized matching; all roles use bounded pagination, and only students have search controls.
+
+Writes lock the accepted application and share the internship row lock so its dates stay stable during validation. Each entry write allocates a monotonically increasing revision from its application. Keeping this counter after an entry is deleted prevents an old draft from overwriting a subsequently recreated entry for the same week. Stale changes return a conflict and do not alter the stored text. Angular preserves the draft and offers an explicit reload of the current entry.
+
+Company and faculty evaluations use separate tables and revisions. Company feedback is required and its grade is optional; faculty grade is required and its feedback is optional. The default range is 1–10, with validated property bounds included in the detail response for client validation. Both evaluations remain visible to the student and authorized reviewers. Faculty changes also store the evaluator account. Evaluation forms preserve submitted text after a conflict and require reloading before another save.
+
+Migration V5 adds credential versions, diary/evaluation revisions and the application diary counter, preserving existing rows and backfilling each counter from its highest prior entry revision. No stored procedure, custom database function or trigger implements these rules. Company/faculty Servlet controllers remain the Model 2 boundary between forms and role-scoped REST services; views escape all diary and feedback text.

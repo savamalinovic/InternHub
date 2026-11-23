@@ -32,6 +32,8 @@ Only faculty-approved companies may sign in. Companies manage internships with d
 
 The application workflow uses one application per student and internship, with `PENDING`, `ACCEPTED`, and `REJECTED` statuses. Companies decide only pending applications; accepted and rejected decisions are final. These are implementation choices, not additional assignment requirements. A saved CV is encouraged but is not a prerequisite for applying. Company CV views always show the student's currently saved CV.
 
-## Proposed rules awaiting confirmation
+## Practice tracking decisions
 
-Diary entries associated with an accepted application and faculty grades from 1 to 10 remain proposals to review when implementing practice tracking.
+Diaries and evaluations are associated with accepted applications. Each weekly entry starts on a Monday and its week must overlap the internship period. Future weeks are allowed; these date and workflow choices are implementation decisions rather than additional assignment requirements. Students can edit and delete their own entries. Company and faculty evaluations are independent; the company supplies feedback and an optional grade, while faculty supplies a grade and optional feedback. The default grade range is 1–10, configurable through backend properties. Closing an advertisement or deactivating its company does not erase the student's diary or faculty access.
+
+Companies change their own passwords by supplying the current password and a different new password. The change ends the current session and revokes other existing sessions on their next protected request.
