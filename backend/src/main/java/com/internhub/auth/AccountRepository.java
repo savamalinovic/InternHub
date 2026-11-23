@@ -21,12 +21,26 @@ public class AccountRepository {
     }
 
     private Optional<Account> find(String column, Object value) {
-        return jdbc.query("SELECT id, username, password_hash, role, active FROM user_accounts WHERE "
+        return jdbc.query("SELECT id, username, password_hash, role, active, credential_version FROM user_accounts WHERE "
                 + column + " = ?", (row, index) -> new Account(row.getLong("id"),
                 row.getString("username"), row.getString("password_hash"),
-                Role.valueOf(row.getString("role")), row.getBoolean("active")), value)
+                Role.valueOf(row.getString("role")), row.getBoolean("active"), row.getLong("credential_version")), value)
                 .stream().findFirst();
     }
 
-    public record Account(long id, String username, String passwordHash, Role role, boolean active) {}
+    public Optional<Account> lockCompany(long id) {
+        return jdbc.query("SELECT id,username,password_hash,role,active,credential_version FROM user_accounts WHERE id=? AND role='COMPANY' AND active=TRUE FOR UPDATE",
+                (row, index) -> new Account(row.getLong("id"), row.getString("username"), row.getString("password_hash"),
+                        Role.valueOf(row.getString("role")), row.getBoolean("active"), row.getLong("credential_version")), id).stream().findFirst();
+    }
+
+    public void changePassword(long id, String hash) {
+        jdbc.update("UPDATE user_accounts SET password_hash=?,credential_version=credential_version+1 WHERE id=?", hash, id);
+    }
+
+    public record Account(long id, String username, String passwordHash, Role role, boolean active, long credentialVersion) {
+        public Account(long id, String username, String passwordHash, Role role, boolean active) {
+            this(id, username, passwordHash, role, active, 0);
+        }
+    }
 }

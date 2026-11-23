@@ -77,6 +77,18 @@ public class SecurityConfiguration {
                                 "/api/student/applications", "/api/student/applications/*").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/student/internships/*/applications").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/company/applications/*/decision").hasRole("COMPANY")
+                        .requestMatchers(HttpMethod.POST, "/api/company/password").hasRole("COMPANY")
+                        .requestMatchers(HttpMethod.GET, "/api/student/practices", "/api/student/practices/*",
+                                "/api/student/practices/*/entries", "/api/student/practices/*/entries/*").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.PUT, "/api/student/practices/*/entries/*").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.DELETE, "/api/student/practices/*/entries/*").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/company/practices", "/api/company/practices/*",
+                                "/api/company/practices/*/entries", "/api/company/practices/*/entries/*").hasRole("COMPANY")
+                        .requestMatchers(HttpMethod.PUT, "/api/company/practices/*/evaluation").hasRole("COMPANY")
+                        .requestMatchers(HttpMethod.GET, "/api/faculty/practices", "/api/faculty/practices/*",
+                                "/api/faculty/practices/*/entries", "/api/faculty/practices/*/entries/*").hasRole("FACULTY")
+                        .requestMatchers(HttpMethod.PUT, "/api/faculty/practices/*/evaluation").hasRole("FACULTY")
+                        .requestMatchers("/api/faculty/practices", "/api/faculty/practices/**").denyAll()
                         .requestMatchers(HttpMethod.GET, "/api/company/internships/*/candidates", "/api/company/applications/*/cv",
                                 "/api/company/applications/*/cv/photo", "/api/company/applications/*/cv.pdf").hasRole("COMPANY")
                         .requestMatchers(HttpMethod.GET, "/rss/internships.xml", "/api/public/internships/*").permitAll()

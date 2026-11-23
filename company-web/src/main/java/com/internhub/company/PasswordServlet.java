@@ -1,0 +1,60 @@
+package com.internhub.company;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+@WebServlet("/password")
+public class PasswordServlet extends HttpServlet {
+    private void show(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getRequestDispatcher("/WEB-INF/views/password.jsp").forward(request, response);
+    }
+    @Override protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        show(request, response);
+    }
+    private boolean valid(String value) {
+        return value != null && !value.isEmpty() && value.length() <= 128
+                && value.getBytes(StandardCharsets.UTF_8).length <= 72;
+    }
+    @Override protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        if (!PortalSecurity.valid(request.getSession(false), request.getParameter("csrf"))) { response.sendError(403); return; }
+        String currentPassword = request.getParameter("currentPassword");
+        String newPassword = request.getParameter("newPassword");
+        String confirmation = request.getParameter("confirmPassword");
+        if (!valid(currentPassword) || !valid(newPassword) || !valid(confirmation)
+                || newPassword.isBlank() || !newPassword.equals(confirmation) || newPassword.equals(currentPassword)) {
+            response.setStatus(400);
+            request.setAttribute("error", "Enter the current password and a different new password within the supported length. The new passwords must match.");
+            show(request, response); return;
+        }
+        BackendAuthClient client = (BackendAuthClient) request.getSession(false).getAttribute(PortalSecurity.CLIENT);
+        try {
+            var result = client.mutate("POST", "/api/company/password", Map.of("currentPassword", currentPassword, "newPassword", newPassword));
+            if (result.status() == 204) {
+                request.getSession().invalidate();
+                response.setStatus(HttpServletResponse.SC_SEE_OTHER);
+                response.setHeader("Location", request.getContextPath() + "/login?passwordChanged=1");
+                return;
+            }
+            if (result.status() == 401) {
+                request.getSession().invalidate(); response.sendRedirect(request.getContextPath() + "/login"); return;
+            }
+            if (result.status() == 403) { response.sendError(403); return; }
+            if (result.status() == 400 || result.status() == 409) {
+                response.setStatus(result.status());
+                request.setAttribute("error", "The password could not be changed. Check the current password and enter a different new password.");
+                show(request, response); return;
+            }
+            response.sendError(503, "The portal is temporarily unavailable. Please try again.");
+        } catch (IOException exception) {
+            if (exception instanceof BackendAuthClient.BackendException backend && backend.status == 401) {
+                request.getSession().invalidate(); response.sendRedirect(request.getContextPath() + "/login"); return;
+            }
+            response.sendError(503, "The portal is temporarily unavailable. Please try again.");
+        }
+    }
+}

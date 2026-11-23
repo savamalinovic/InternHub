@@ -44,3 +44,34 @@ a:focus-visible, textarea:focus-visible, select:focus-visible, .table-scroll:foc
 .candidate-decision button { padding: .65rem .85rem; }
 .candidate-decision .secondary { background: #fff; color: #155c4c; border: 1px solid #155c4c; }
 .pagination { flex-wrap: wrap; }
+
+/* Practice tracking */
+.tracking-workspace { min-width: 0; font-size: 1rem; }
+.tracking-workspace p { line-height: 1.65; overflow-wrap: anywhere; }
+.tracking-workspace .tracking-student { font-weight: 650; }
+.tracking-section { background: #fff; border: 1px solid #dfe8e2; border-radius: .75rem; padding: 1.6rem; margin-top: 1.5rem; min-width: 0; }
+.tracking-section h2 { margin-bottom: 1rem; }
+.tracking-section h3 { font-size: 1rem; line-height: 1.5; margin: 0 0 .75rem; }
+.tracking-evaluations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.tracking-secondary { display: block; color: #536760; font-size: .875rem; margin-top: .4rem; }
+.tracking-table-scroll { overflow-x: auto; max-width: 100%; border: 1px solid #d9e5de; border-radius: .5rem; background: #fff; }
+.tracking-table { min-width: 850px; width: 100%; border-collapse: collapse; }
+.tracking-table th { font-size: .875rem; background: #edf3ee; }
+.tracking-table th, .tracking-table td { vertical-align: top; padding: 1rem; border-bottom: 1px solid #e2eae5; overflow-wrap: anywhere; }
+.tracking-table td { max-width: 18rem; }
+.tracking-form-section { max-width: 760px; }
+.evaluation-form { display: grid; gap: .6rem; }
+.evaluation-form label { font-size: .875rem; font-weight: 650; margin-top: .7rem; }
+.evaluation-form input:not([type="hidden"]), .evaluation-form textarea { width: 100%; max-width: none; margin: 0; padding: .8rem; border: 1px solid #b8c9c0; border-radius: .5rem; font: inherit; color: #172b37; background: #fff; }
+.evaluation-form textarea { min-height: 10rem; resize: vertical; }
+.evaluation-form .hint { font-size: .875rem; margin: 0; }
+.evaluation-form button { justify-self: start; margin-top: .7rem; }
+.evaluation-form button:disabled { opacity: .6; cursor: not-allowed; }
+.diary-entry + .diary-entry { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid #e3eae7; }
+.tracking-workspace .preserve { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tracking-workspace .pagination { flex-wrap: wrap; font-size: .875rem; }
+.tracking-workspace .scroll-hint { display: none; color: #536760; font-size: .875rem; }
+.header-inner nav { flex-wrap: wrap; }
+.tracking-table-scroll:focus-visible, .evaluation-form textarea:focus-visible { outline: 3px solid #8bbd9c; outline-offset: 3px; }
+@media (max-width: 900px) { .header-inner { flex-wrap: wrap; padding: 1rem 0; } .header-inner nav { width: 100%; } }
+@media (max-width: 680px) { .tracking-evaluations { grid-template-columns: 1fr; gap: 0; } .tracking-section { padding: 1.25rem; } .tracking-workspace .scroll-hint { display: block; } }
