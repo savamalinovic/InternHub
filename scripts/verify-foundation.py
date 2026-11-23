@@ -40,7 +40,7 @@ assert sql('SELECT count(*) FROM user_accounts;') == '4'
 assert sql('SELECT count(DISTINCT status) FROM applications;') == '3'
 assert sql("SELECT count(*) FROM information_schema.triggers WHERE trigger_schema='public';") == '0'
 assert sql("SELECT count(*) FROM information_schema.routines WHERE routine_schema='public';") == '0'
-assert sql('SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL;') == '3'
+assert sql('SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL;') == '4'
 sql("BEGIN; UPDATE applications SET status='UNKNOWN'; ROLLBACK;", succeeds=False)
 sql("BEGIN; INSERT INTO applications(student_id,internship_id) SELECT student_id,internship_id FROM applications LIMIT 1; ROLLBACK;", succeeds=False)
 sql("BEGIN; UPDATE internships SET end_date=start_date-1; ROLLBACK;", succeeds=False)

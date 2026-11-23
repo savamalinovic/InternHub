@@ -1,6 +1,6 @@
 # Milestone plan
 
-Milestones 1 through 4 were reviewed and merged. Milestone 5 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 through 5 were reviewed and merged. Milestone 6 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
@@ -8,19 +8,19 @@ Milestones 1 through 4 were reviewed and merged. Milestone 5 is implemented and 
 | 2 | Authentication | COMPLETE | Role-based login, account status and backend authorization for the three portals. |
 | 3 | Faculty management | COMPLETE | Company and student CRUD, company account activation, and student CSV import. |
 | 4 | Internships and RSS | COMPLETE | Company internship CRUD, faculty overview and backend RSS feed. |
-| 5 | CV and PDF | AWAITING_REVIEW | Student Europass CV and photo, company CV viewing and PDF download. |
-| 6 | Applications | PLANNED | Student search, filters, application and complete history; company applicant decisions. |
-| 7 | Practice tracking | PLANNED | Weekly diaries, company feedback and faculty grades. |
+| 5 | CV and PDF | COMPLETE | Student Europass CV and photo, company CV viewing and PDF download. |
+| 6 | Applications | AWAITING_REVIEW | Student search, filters, application and complete history; company applicant decisions. |
+| 7 | Practice tracking | PLANNED | Weekly diaries, company feedback, faculty grades and company password changes. |
 | 8 | Recommendations | PLANNED | Configurable free AI integration, scoring, ranking and student recommendation cards. |
 | 9 | Final validation and submission | PLANNED | End-to-end validation, test data, data model and submission readiness. |
 
 ## Decisions to confirm
 
-Confirm the proposed one-application rule, status values, association of diaries with accepted applications, and faculty grade scale before their implementation. Verify availability, quota and no-card eligibility of the selected AI API at integration time; a Gemini consumer subscription does not establish API quota.
+Application workflow uses the existing unique student/internship constraint and PENDING/ACCEPTED/REJECTED statuses, with final company decisions. Review association of diaries with accepted applications and faculty grade scale when implementing practice tracking. Verify availability, quota and no-card eligibility of the selected AI API at integration time; a Gemini consumer subscription does not establish API quota.
 
 ## Open issue
 
-Repository access is available. CV editing, photographs and PDF generation are the current milestone.
+Repository access is available. Student catalog, application history and company decisions are implemented and awaiting review. Company password changes remain required and are scheduled with practice tracking.
 
 ## Dependencies and completion criteria
 
@@ -32,7 +32,7 @@ Repository access is available. CV editing, photographs and PDF generation are t
 | 4 | 3 | A company can manage its own advertisements; faculty can view all advertisements; RSS exposes their public information. |
 | 5 | 2, 3 | CV sections and photo survive reload; Europass-style PDF includes expected content and supported characters. |
 | 6 | 4, 5 | A student searches and applies; company reviews CV and decides; student retains every application status. |
-| 7 | 6 | Weekly diary, company feedback and faculty evaluation are visible only to authorized participants. |
+| 7 | 6 | Weekly diary, company feedback and faculty evaluation are visible only to authorized participants; companies can change their own passwords. |
 | 8 | 4, 5 | A real free API returns validated scores, up to five cards display, and quota or provider failures are handled. |
 | 9 | All prior milestones | Clean-environment startup, role scenarios, responsive layouts, source, model and test data are ready for submission. |
 
@@ -86,3 +86,14 @@ Next step after review: milestone 5, Europass CV sections, photo upload and PDF 
 - CV exports are a local Europass-style implementation, with no external Europass service integration. Unsupported font glyphs use a fallback marker. Real mobile-device/HTTPS testing remains pending. Applicant listing is read-only; applying and decisions belong to milestone 6.
 
 Next step after review: milestone 6, student internship search/filtering, application history and company decisions.
+
+## Catalog and application verification — 2026-11-21
+
+- All 72 backend tests passed: 58 existing tests and 14 application service/real HTTP tests. The HTTP suite mocks repositories/services; actual persistence and concurrency were verified separately against local PostgreSQL. Backend packaging, the Angular production build and company WAR packaging passed.
+- Live catalog checks passed availability, title search with literal wildcard/backslash characters, company/technology filtering, bounded pagination, invalid input, session-derived identity, role boundaries and CSRF. Two independent sessions submitting together produced one created application and one conflict.
+- Live decision checks passed own-company access, foreign-company rejection, pending-only transitions, competing decisions with exactly one successful result, decision timestamps and conflict on repeat requests. History retained pending, accepted and rejected applications after advertisement closure and company deactivation, with student ownership isolation.
+- Chromium passed actual search/filter/pagination and reload/back query state, separate internship detail, submission, two-tab duplicate conflicts, company CV review and accept/reject forms, portal CSRF rejection and stale decisions. Closed/inactive history remained readable and searchable. Layouts were checked at 390-by-844 with no page overflow or browser runtime errors; catalog, history and company screenshots were inspected.
+- Existing authentication/session, faculty administration/CSV, internship/RSS, CV/photo/PDF and foundation integration scripts passed. Migration V4 upgraded the existing database; empty-schema V1/V2/V3/V4 startup also passed. A regression run was interrupted by a local backend SIGTERM; the backend was restarted and all interrupted checks passed. Temporary accounts, advertisements and migration schemas were cleaned up.
+- Final company decisions, a single application per student/internship, no CV prerequisite and current saved CV/current advertisement views are documented implementation choices. Withdrawal, decision reversal and immutable submission snapshots are not included. Real mobile-device and HTTPS deployment checks remain pending.
+
+Next step after review: milestone 7, weekly diaries, company feedback, faculty grades and company password changes.

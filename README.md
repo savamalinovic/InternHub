@@ -156,3 +156,22 @@ PYTHONPATH=/tmp/internhub-pdf-tools python3 scripts/verify-cv.py
 Run against the local development database. The script creates temporary accounts and application fixtures, checks private access and image/PDF content, and removes its test records afterwards. Migration V3 is applied automatically during backend startup; the existing faculty/student data is preserved.
 
 For browser CV checks, run `PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-cv-browser.mjs` using the optional Playwright setup above. `python3 scripts/verify-fresh-database.py` verifies initial migrations in a temporary schema and launches a short-lived second backend; it leaves the main development schema unchanged. Run data-mutating checks sequentially.
+
+## Internship applications
+
+In the student portal, choose **Internships** to search titles and filter by company and technology. The paginated table links to a separate details page. Choose **Apply for internship** to submit one pending application. A saved CV is encouraged but is not required. An existing application is shown instead of another apply button.
+
+**My applications** includes pending, accepted and rejected applications. Search by title and open an application to see its dates, current advertisement details and decision. History remains accessible if the company is deactivated or the advertisement is closed, archived or no longer within its available dates. History shows current advertisement/CV content rather than immutable submission snapshots.
+
+In the company portal, open **Internships → View → Applicant CVs**. Review the CV, then choose **Accept** or **Reject** for a pending application. Decisions are final; an older open tab displays a conflict if someone has already decided. Only applications to the signed-in company's internships can be changed. Application and decision timestamps are retained. Company/faculty screens have no search controls.
+
+Migration V4 adds an index for ordered student application history without changing existing applications. Search/page limits are configurable in backend properties. The catalog uses the same availability rules as RSS: published advertisement, active company and an end date on or after today's business date.
+
+With all applications running, verify the live API/database flow and the browser flow sequentially:
+
+```bash
+python3 scripts/verify-applications.py
+PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-applications-browser.mjs
+```
+
+Both checks create temporary accounts and advertisements and remove them afterwards. The API check includes competing submissions/decisions using independent sessions. The browser check covers actual student filters, application forms, company decisions, stale tabs, closed/inactive history and a 390-by-844 viewport. Optional `SCREENSHOT_DIR=/tmp/internhub-applications-screenshots` saves browser screenshots outside the repository.

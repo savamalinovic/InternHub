@@ -32,11 +32,12 @@ with log_path.open('w') as log:
                     assert json.load(response)['database']=='UP';break
             except (urllib.error.URLError,TimeoutError): time.sleep(.5)
         else: raise AssertionError('Fresh startup timed out; inspect '+str(log_path))
-        assert sql(f'SELECT count(*) FROM {schema}.flyway_schema_history WHERE success AND version IS NOT NULL;')=='3'
+        assert sql(f'SELECT count(*) FROM {schema}.flyway_schema_history WHERE success AND version IS NOT NULL;')=='4'
         assert sql(f'SELECT count(*) FROM {schema}.user_accounts;')=='4'
         assert sql(f'SELECT first_name FROM {schema}.cv_profiles;')=='Ana'
         assert sql(f'SELECT type FROM {schema}.cv_education;')=='EDUCATION'
-        print('PASS: empty-schema startup applies V1/V2/V3 and preserves populated CV identity and education defaults.')
+        assert sql(f"SELECT count(*) FROM pg_indexes WHERE schemaname='{schema}' AND indexname='idx_applications_student_history';")=='1'
+        print('PASS: empty-schema startup applies V1/V2/V3/V4 and preserves populated CV identity, education defaults and application history index.')
     finally:
         process.terminate()
         try: process.wait(timeout=10)

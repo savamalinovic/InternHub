@@ -14,7 +14,7 @@
 
 ## Planned capabilities
 
-Authentication, account and domain management, internship applications, CV/PDF, diaries, evaluations, RSS and AI recommendations are planned for later milestones. Directory names identify the intended ownership of these capabilities and do not by themselves indicate that they have been implemented. Consult the milestone plan and the source for current implementation status.
+Authentication, account management, advertisements/RSS, CV/PDF and internship applications have corresponding implementation sections below. Diaries, evaluations and AI recommendations remain planned. Consult the milestone plan for current review status.
 
 ## Important foundation files
 
@@ -30,7 +30,7 @@ Authentication, account and domain management, internship applications, CV/PDF, 
 | `backend/src/main/resources/db/devdata/V2__insert_demo_data.sql` | Synthetic accounts, CV, internships and applications for local development. |
 | `backend/.../SystemStatusControllerTest.java` | Verifies successful status and safe handling of database failures. |
 | `student-web/src/main.ts` | Bootstraps the standalone Angular application and HttpClient. |
-| `student-web/src/app/app.component.ts` | Loads backend availability and updates the student foundation view. |
+| `student-web/src/app/app.component.ts` | Hosts common navigation and the active Angular route. |
 | `student-web/proxy.conf.json` | Forwards development API requests to the backend. |
 | `faculty-web/.../HomeServlet.java`, `company-web/.../HomeServlet.java` | Model 2 controllers: obtain status and forward to a protected JSP view. |
 | `faculty-web/.../BackendStatusClient.java`, `company-web/.../BackendStatusClient.java` | Read property configuration and call backend REST with bounded timeouts. |
@@ -38,7 +38,7 @@ Authentication, account and domain management, internship applications, CV/PDF, 
 | `scripts/run-backend.sh`, `scripts/run-student.sh` | Start applications from consistent working directories. |
 | `scripts/verify-foundation.py` | Exercise live portal integration, migrations, fixtures and database constraints. |
 
-Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `src/test/java/com/internhub` package path. The foundation currently uses a small JDBC query for status; domain repositories and services arrive with their corresponding milestones.
+Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `src/test/java/com/internhub` package path. Each domain package keeps its REST controllers, services and JDBC repositories together.
 
 ## Authentication files
 
@@ -85,5 +85,15 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - `db/migration/V3__extend_cv_profiles.sql` backfills CV identity fields and adds education/training classification.
 - `resources/fonts/` contains the DejaVu font files and their redistribution license.
 - Angular `cv.component.ts` / `cv.component.html` implement dynamic reactive forms, saved preview, text search, photo changes and PDF download.
-- Company `CandidateServlet.java`, `candidates.jsp` and `candidate-cv.jsp` provide the read-only applicant entry point, escaped CV display and authorized binary proxies.
+- Company `CandidateServlet.java`, `candidates.jsp` and `candidate-cv.jsp` provide the applicant entry point, escaped CV display and authorized binary proxies. Milestone 6 adds pending-application decisions to the same controller/list.
 - `scripts/verify-cv.py` and `scripts/verify-cv-browser.mjs` exercise API/PDF and browser workflows using temporary fixture records.
+
+## Catalog and application files
+
+- `backend/.../applications/ApplicationModels.java` defines catalog rows, filter options, application records, statuses and paginated results.
+- `ApplicationRepository.java` performs parameterized literal title searches, company/technology filtering, private history reads and row-locked mutations. `ApplicationService.java` coordinates availability, authenticated ownership, one-application uniqueness and final company decisions.
+- `StudentApplicationController.java` exposes catalog/filter/detail, submission and retained-history endpoints. `CompanyApplicationController.java` exposes the decision endpoint. `ApplicationException.java`, `ApplicationErrors.java` and `ApplicationResponses.java` provide safe private responses.
+- `db/migration/V4__index_application_history.sql` supports student history ordering without changing existing application records.
+- Angular `internship.models.ts` defines API response types. `internship-list.component.ts` / `.html` implement catalog/history tables with URL-based search, filters and pagination. `internship-detail.component.ts` / `.html` implement available-advertisement details, application submission and historical application details.
+- Company `CandidateServlet.java` and `candidates.jsp` add CSRF-protected accept/reject forms, redirect-after-submit and readable stale-decision messages.
+- `ApplicationServiceTest.java` and `ApplicationHttpTest.java` cover business and servlet/security boundaries. `scripts/verify-applications.py` checks real PostgreSQL behavior and concurrent requests; `scripts/verify-applications-browser.mjs` checks the complete mobile browser workflow.

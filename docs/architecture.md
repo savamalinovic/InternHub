@@ -41,7 +41,7 @@ erDiagram
 
 RSS is served by the backend. The recommendation integration will send a textual CV and descriptions of all internships to a configurable free AI API, validate scores and explanations, and rank available internships for the student. Requests may be split to fit provider limits. Free access without a payment card and actual API quota must be confirmed during integration; a consumer Gemini subscription does not itself provide API quota. Groq's free tier is an initial option, with no model fixed in advance. AI credentials belong in ignored local configuration.
 
-Authentication and domain workflows are planned for later milestones; the foundation does not imply their implementation.
+Authentication, administration, advertisements, CV/PDF and application workflows are implemented in their corresponding milestones. Practice tracking and AI recommendations remain planned.
 
 ## Authentication and authorization
 
@@ -79,8 +79,20 @@ Each student's faculty registry record remains separate from the editable CV ide
 
 Migration V3 backfills existing CV identity fields from the student registry and adds education/training classification. Text sections, normalized skills and photo bytes remain in the shared database. Photos are bounded JPEG/PNG uploads: dimensions are inspected before decoding, the image is decoded and re-encoded without original metadata, and both input and stored output sizes are bounded. SVG and other formats are rejected.
 
-Students can read and change only their own CV. Companies can read a CV, photo or PDF only through an existing application to an internship owned by that company, regardless of the application's decision status. The read-only candidate list is the entry point for this milestone; application submission and decisions belong to milestone 6. Every binary response follows the same authorization checks and is not publicly cached.
+Students can read and change only their own CV. Companies can read a CV, photo or PDF only through an existing application to an internship owned by that company, regardless of the application's decision status. The candidate list provides the entry point for CV review and pending-application decisions. Every binary response follows the same authorization checks and is not publicly cached.
 
 The Angular editor uses reactive forms with repeatable education, experience, skill and interest sections. Its separate saved preview supports text search; downloads always contain the complete saved document. Photo controls require a saved CV without pending edits. Company JSP views escape CV text and proxy authorized photo/PDF bytes through the existing server-side session.
 
 PDF generation runs locally with Apache PDFBox and embedded, licensed DejaVu Sans fonts. The Europass-style document uses personal information, education/training, work/internship experience, skills and interests with automatic wrapping and page breaks. Bosnian Latin and Cyrillic text are supported; unavailable font glyphs use a fallback marker while the original database text remains unchanged. The PDF endpoints read CV data and the optional photo in one repeatable-read snapshot.
+
+## Student catalog and applications
+
+The authenticated student catalog uses the same availability rule as RSS: published, active company, and end date not before the configured business date. Catalog rows include existing application identity/status so students can navigate to history instead of submitting again. Company and technology filter options are derived from the available catalog. Search is a bounded, case-insensitive literal title substring; SQL binds every parameter and escapes wildcard characters. Lists use stable pagination, and only the student portal has search controls.
+
+Application ownership comes from the authenticated student profile. The unique student/internship constraint permits one application, initially `PENDING`; duplicate requests return a conflict. Applying does not require a saved CV. Company views use the current saved CV, rather than an application-time snapshot. An application cannot be withdrawn or deleted through this workflow.
+
+Companies may accept or reject only their own pending applications. Final decisions cannot be changed, including by replaying the same request. Transactional row locks and the database uniqueness constraint coordinate competing submissions and decisions. Locks on the company account and internship serialize eligibility checks with company deactivation and advertisement changes. No database function or trigger implements these rules.
+
+Student history is scoped by student identity and retains pending, accepted and rejected applications even after advertisements become unavailable or companies are deactivated. Its detail endpoint reads the retained advertisement directly rather than using the available-catalog endpoint. The document displays current advertisement fields and current availability; it is not an immutable copy of the original advertisement. Application and decision timestamps remain attached to the application. Migration V4 adds an index for each student's ordered history.
+
+Angular catalog/history routes store search, filter and page values in URL query parameters. Company JSP decision forms use portal CSRF protection in addition to the backend session token. Successful decisions redirect to the internship's applicant list; stale decisions display a conflict without replacing the existing result. Private application responses use `Cache-Control: no-store`.
