@@ -78,6 +78,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/student/internships/*/applications").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/company/applications/*/decision").hasRole("COMPANY")
                         .requestMatchers(HttpMethod.POST, "/api/company/password").hasRole("COMPANY")
+                        .requestMatchers(HttpMethod.GET, "/api/student/recommendations").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/student/recommendations").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/api/student/practices", "/api/student/practices/*",
                                 "/api/student/practices/*/entries", "/api/student/practices/*/entries/*").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.PUT, "/api/student/practices/*/entries/*").hasRole("STUDENT")

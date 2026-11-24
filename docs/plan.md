@@ -1,6 +1,6 @@
 # Milestone plan
 
-Milestones 1 through 6 were reviewed and merged. Milestone 7 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 through 7 were reviewed and merged. Milestone 8 is in progress. Each subsequent milestone requires approval before work begins.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
@@ -10,8 +10,8 @@ Milestones 1 through 6 were reviewed and merged. Milestone 7 is implemented and 
 | 4 | Internships and RSS | COMPLETE | Company internship CRUD, faculty overview and backend RSS feed. |
 | 5 | CV and PDF | COMPLETE | Student Europass CV and photo, company CV viewing and PDF download. |
 | 6 | Applications | COMPLETE | Student search, filters, application and complete history; company applicant decisions. |
-| 7 | Practice tracking | AWAITING_REVIEW | Weekly diaries, company feedback, faculty grades and company password changes. |
-| 8 | Recommendations | PLANNED | Configurable free AI integration, scoring, ranking and student recommendation cards. |
+| 7 | Practice tracking | COMPLETE | Weekly diaries, company feedback, faculty grades and company password changes. |
+| 8 | Recommendations | IN_PROGRESS | Configurable free AI integration, scoring, ranking and student recommendation cards. |
 | 9 | Final validation and submission | PLANNED | End-to-end validation, test data, data model and submission readiness. |
 
 ## Decisions to confirm
@@ -20,7 +20,7 @@ Application workflow uses the existing unique student/internship constraint and 
 
 ## Open issue
 
-Repository access is available. Weekly diaries, company/faculty evaluations and company password changes are implemented and awaiting review. AI API availability and free quota remain for milestone 8.
+Recommendation code and local verification are ready. The user is still setting up a Groq/Gemini Free-tier API key; actual account quota and a real model response still require verification. The milestone remains in progress and its PR remains a draft until that check passes. Local protocol fixtures are test data and do not establish the live-model acceptance criterion.
 
 ## Dependencies and completion criteria
 
@@ -108,3 +108,13 @@ Next step after review: milestone 7, weekly diaries, company feedback, faculty g
 - Accepted-only tracking, Monday-starting overlapping weeks and the configurable default grade scale 1–10 are implementation choices. Future weeks are allowed, and diary/evaluation records remain editable; no practice-finalization state is implemented. Real mobile-device and HTTPS deployment checks remain pending.
 
 Next step after review: milestone 8, a verified free AI API, validated compatibility scores/explanations and up to five recommendation cards.
+
+## Recommendation verification — 2026-11-23/24
+
+- Current backend test reports contain 130 passing tests: 97 existing tests and 33 recommendation tests (19 service/snapshot/HTTP and 14 fixture-provider HTTP tests). The initial new HTTP test had a Mockito restubbing error; the corrected focused suite and backend packaging passed. Final provider tests include the credential-format privacy update. Angular production build passed without new dependencies.
+- Live PostgreSQL with an explicit local HTTP model fixture passed complete-catalog batching, profile-field minimization, complete-vector validation, top-five-before-search ranking, pagination, cache reuse, CV/catalog invalidation, ownership/CSRF, concurrent-generation rejection and atomic persistence. Quota, authorization, malformed/incomplete/duplicate/unknown scores, oversized responses, later-batch failure and timeout cases passed without partial runs or upstream diagnostics escaping.
+- Chromium passed saved-CV gating, one automatic generation attempt, cards and match estimates, title search, pagination/reload/back navigation, cache reuse, escaped text, quota countdown/retry and malformed-response recovery at 390-by-844. Card and quota screenshots were inspected. These results use clearly named local fixtures, not real AI output.
+- Authentication/session, faculty administration/CSV, internship/RSS, CV/photo/PDF and application regressions passed. Practice tracking, foundation and empty-schema V1–V6 verification also passed on 2026-11-24. Temporary records and probe schemas were removed. The private local AI configuration and workflow instructions remain excluded from Git.
+- Live acceptance remains open: select a Free-tier provider, enter its key only in ignored local configuration, and verify a real model response and quota without billing/card activation. No remote provider has been called and no local model has been downloaded. Real mobile-device and HTTPS deployment checks remain pending.
+
+Required next action for this milestone: verify the selected real provider, then finish the review report. Milestone 9 has not started.

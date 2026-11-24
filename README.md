@@ -67,7 +67,7 @@ Demo accounts are available for sign-in:
 
 All demo accounts use `InternHub123!`, stored as BCrypt hashes. Use each account in its matching portal; the inactive company account is rejected. Three example applications cover pending, accepted and rejected statuses. SQL migrations are the authoritative relational model; the relationship diagram is in `docs/architecture.md`.
 
-AI integration is disabled. A consumer Gemini subscription does not establish this application's API quota. At the recommendations milestone, verify an actual free API tier without billing activation or card entry; the provider and model remain configurable.
+AI integration is disabled by default and enabled only in local configuration. A consumer Gemini subscription does not establish this application's API quota. Use an actual Free-tier API account without billing activation/card entry, or a locally hosted Ollama model. Provider defaults and setup are described below; live-provider verification is recorded separately from fixture tests in `docs/plan.md`.
 
 ## Verify and stop
 
@@ -194,3 +194,53 @@ PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs 
 ```
 
 The checks create and remove temporary accounts, applications, diaries and evaluations. Password changes affect only temporary test companies. Optional `SCREENSHOT_DIR=/tmp/internhub-tracking-screenshots` saves mobile screenshots outside the repository.
+
+## AI recommendation setup
+
+Create `config/backend.local.properties` (already ignored by Git), or copy the existing example. Select one provider and add its key locally:
+
+```properties
+internhub.ai.enabled=true
+internhub.ai.provider=groq
+internhub.ai.api-key=YOUR_LOCAL_API_KEY
+```
+
+Groq keys are created in [Groq Console](https://console.groq.com/keys). Stay on its Free tier; the Developer tier is a paid upgrade. Read the current [rate limits](https://console.groq.com/docs/rate-limits) and [billing FAQ](https://console.groq.com/docs/billing-faqs). The default endpoint is `https://api.groq.com/openai/v1`, with `openai/gpt-oss-20b` as the default model.
+
+For Gemini, change `internhub.ai.provider=gemini` and use a key from [Google AI Studio](https://aistudio.google.com/apikey). Confirm the project's Free tier without linking billing or buying credits. Its API key/project is separate from using the Gemini consumer app; see [API keys](https://ai.google.dev/gemini-api/docs/api-key), [billing](https://ai.google.dev/gemini-api/docs/billing) and [pricing](https://ai.google.dev/gemini-api/docs/pricing). The default endpoint is `https://generativelanguage.googleapis.com/v1beta/openai`, with `gemini-3.5-flash-lite` as the default model. These provider defaults were selected from official documentation on 2026-11-23; actual model access and quota must be checked with the account being used.
+
+An optional local alternative uses `internhub.ai.provider=ollama`, `internhub.ai.base-url=http://localhost:11434` and `internhub.ai.model=qwen3:1.7b`; it does not require a key. Install/run Ollama and download the chosen local model yourself before selecting it. Models and runtime files remain outside this repository. See [Ollama local API](https://docs.ollama.com/api/chat). Ollama transport is covered by local protocol tests; live checks for each provider are listed in the plan.
+
+Leave URL/model settings blank to use the selected provider's defaults, or override them in the local file. `INTERNHUB_AI_API_KEY` is also supported as an environment variable. Never put an actual key in source, a commit, the browser or a chat message. Restart the backend after changing configuration. The application does not enable billing or switch providers automatically.
+
+## Student recommendation flow
+
+Save a CV and open **Recommendations**. Missing or stale recommendations are generated automatically once per visit. The backend sends the relevant CV sections and descriptions of every advertisement in complete batches, validates all scores/explanations, and saves the complete result. The final ranking includes up to five currently available internships. Cards have title search and pagination, match estimates, explanations and links to internship details/application history.
+
+Current results are reused without another model request. CV or catalog changes invalidate them. **Refresh recommendations** rechecks current state; **Retry recommendations** retries a failed generation after any quota countdown. Limits, timeout and invalid model responses produce readable errors; catalog browsing/application remains available. Contact fields and photographs are not explicitly included in the model input, although free-text CV content is sent as entered.
+
+Provider properties bound individual and overall timeouts, output tokens, response bytes, batch sizes and retries. Oversized text is rejected without truncation. Defaults use batches of at most eight advertisements and 20,000 request characters, 2,048 output tokens, 256 KiB responses, 30-second requests and a 180-second overall deadline. At most two short transient retries are permitted; long quota waits are returned to the browser.
+
+## Recommendation fixture verification
+
+These checks use an explicit local HTTP model fixture and temporary accounts; they do not call Groq/Gemini or prove a real model's quality/quota. With PostgreSQL running and the backend built:
+
+```bash
+python3 scripts/verify-recommendations.py
+```
+
+The API check starts its own short-lived backend on a free port. It checks full-catalog coverage, minimized profile fields, cache/ranking/pagination, source changes, concurrent generation and invalid/quota/timeout responses, then removes its records.
+
+For browser checks, stop the normal backend and start this fixture backend on port 8080:
+
+```bash
+python3 scripts/recommendation_test_support.py --backend-port 8080
+```
+
+Keep Angular running in another terminal, then run:
+
+```bash
+PLAYWRIGHT_MODULE_PATH=/tmp/internhub-browser/node_modules/playwright/index.mjs node scripts/verify-recommendations-browser.mjs
+```
+
+The browser check verifies that port 8080 is owned by this fixture configuration before proceeding. It tests automatic generation, cards, cache reuse, search/pagination/back navigation, quota countdowns and safe failures at 390-by-844. Stop the fixture with Ctrl+C; run the normal backend afterwards to use local provider settings. `SCREENSHOT_DIR` optionally saves screenshots outside the repository. Real-provider validation is performed separately with the selected Free-tier account.

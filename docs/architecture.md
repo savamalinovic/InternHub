@@ -41,7 +41,7 @@ erDiagram
 
 RSS is served by the backend. The recommendation integration will send a textual CV and descriptions of all internships to a configurable free AI API, validate scores and explanations, and rank available internships for the student. Requests may be split to fit provider limits. Free access without a payment card and actual API quota must be confirmed during integration; a consumer Gemini subscription does not itself provide API quota. Groq's free tier is an initial option, with no model fixed in advance. AI credentials belong in ignored local configuration.
 
-Authentication, administration, advertisements, CV/PDF, applications and practice tracking are implemented in their corresponding milestones. AI recommendations remain planned.
+Authentication, administration, advertisements, CV/PDF, applications and practice tracking are implemented in their corresponding milestones. Recommendation integration is implemented in milestone 8, with live-provider verification tracked in the plan.
 
 ## Authentication and authorization
 
@@ -108,3 +108,17 @@ Writes lock the accepted application and share the internship row lock so its da
 Company and faculty evaluations use separate tables and revisions. Company feedback is required and its grade is optional; faculty grade is required and its feedback is optional. The default range is 1–10, with validated property bounds included in the detail response for client validation. Both evaluations remain visible to the student and authorized reviewers. Faculty changes also store the evaluator account. Evaluation forms preserve submitted text after a conflict and require reloading before another save.
 
 Migration V5 adds credential versions, diary/evaluation revisions and the application diary counter, preserving existing rows and backfilling each counter from its highest prior entry revision. No stored procedure, custom database function or trigger implements these rules. Company/faculty Servlet controllers remain the Model 2 boundary between forms and role-scoped REST services; views escape all diary and feedback text.
+
+## AI recommendations
+
+Students read recommendation state through `GET /api/student/recommendations` and request generation through the CSRF-protected `POST` endpoint. Opening the Angular page automatically generates once when its result is missing or stale. Searching and paging use saved results; failures require an explicit retry. Cards show AI estimates, explanations and links to the existing internship/application views.
+
+The source snapshot reads a saved CV and the complete advertisement catalog in a short transaction. Text includes summary, education/training, experience, skills and interests; explicit name, index, contact and photograph fields are omitted. Free-text sections retain their supplied content. All advertisement statuses are scored, including unavailable records, and only currently available advertisements enter the final ranking. More than the configured catalog bound produces an explicit error rather than sampling the catalog.
+
+The configurable provider supports Groq, Gemini's compatible chat API and local Ollama. Requests contain a separate system rubric and JSON data, treating embedded CV/advertisement instructions as untrusted. The rubric weights skills 45%, interests 25%, education/experience 25% and explicit requirements 5%; this is a prompting convention, not a calibrated probability. All batches are planned before the first call, and text that exceeds the selected request bound is rejected without truncation. Request/overall deadlines, output-token and response-byte bounds limit resource use. Only bounded transient retries are permitted; long quota waits are returned to the client with `Retry-After`.
+
+Every result must contain each expected internship ID exactly once, a numeric score in 0–1 and a bounded nonblank explanation. Duplicate/unknown/missing IDs, refusals, truncated output and malformed JSON are rejected. No keyword score replaces a failed model response. Provider diagnostics and credentials are not returned to users. Keys remain in ignored local properties or the environment, and invalid key formatting becomes an unconfigured state without exposing the value.
+
+Successful runs save the complete score vector atomically in the existing recommendation tables. The cache identifies CV revision, provider/model, prompt version and a SHA-256 fingerprint of all catalog fields and availability. Changes to CV/catalog/model invalidate it. The external request runs outside database transactions; sources are checked again before saving and current state is reread afterwards. A nonblocking per-account guard prevents duplicate generation in this single-backend deployment. Migration V6 adds the unique cache index. A future multi-instance deployment would need shared generation coordination.
+
+Available results sort by descending score with stable ID ties and are capped at five before title search or pagination. Matching cache entries remain readable without another provider request. Quota, timeout or validation failures do not replace a previously committed run. Free-tier quotas and model availability depend on the user's actual account; no billing upgrade or paid provider fallback is automated.

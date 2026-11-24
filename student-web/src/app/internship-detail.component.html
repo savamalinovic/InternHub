@@ -1,5 +1,5 @@
 <section class="workspace internship-workspace">
-  <p><a class="text-link" [routerLink]="history ? '/applications' : '/internships'" [queryParams]="backQuery">{{ history ? 'Back to my applications' : 'Back to internships' }}</a></p>
+  <p><a class="text-link" [routerLink]="history ? '/applications' : fromRecommendations ? '/recommendations' : '/internships'" [queryParams]="backQuery">{{ history ? 'Back to my applications' : fromRecommendations ? 'Back to recommendations' : 'Back to internships' }}</a></p>
   @if (submitted) { <p class="success-notice" role="status">Application submitted. You can follow its status here.</p> }
   @if (error()) {
     <div class="alert" role="alert"><p>{{ error() }}</p><button class="secondary" type="button" (click)="refresh()" [disabled]="loading() || applying()">Reload details</button></div>
