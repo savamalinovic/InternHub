@@ -1,6 +1,6 @@
 # Milestone plan
 
-Milestones 1 through 7 were reviewed and merged. Milestone 8 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 through 8 were reviewed and merged. Milestone 9 is implemented and verified, awaiting review.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
@@ -11,16 +11,16 @@ Milestones 1 through 7 were reviewed and merged. Milestone 8 is implemented and 
 | 5 | CV and PDF | COMPLETE | Student Europass CV and photo, company CV viewing and PDF download. |
 | 6 | Applications | COMPLETE | Student search, filters, application and complete history; company applicant decisions. |
 | 7 | Practice tracking | COMPLETE | Weekly diaries, company feedback, faculty grades and company password changes. |
-| 8 | Recommendations | AWAITING_REVIEW | Configurable free AI integration, scoring, ranking and student recommendation cards. |
-| 9 | Final validation and submission | PLANNED | End-to-end validation, test data, data model and submission readiness. |
+| 8 | Recommendations | COMPLETE | Configurable free AI integration, scoring, ranking and student recommendation cards. |
+| 9 | Final validation and submission | AWAITING_REVIEW | End-to-end validation, test data, data model and submission readiness. |
 
-## Decisions to confirm
+## Implementation decisions
 
 Application workflow uses the existing unique student/internship constraint and PENDING/ACCEPTED/REJECTED statuses, with final company decisions. Diaries use accepted applications and Monday-starting weeks that overlap the practice dates; the default configurable grade scale is 1–10. These workflow choices are documented in requirements and architecture. Groq access and usable quota were verified with the locally supplied key on 2026-11-24. Model availability and account limits remain configurable; a Gemini consumer subscription does not establish API quota.
 
 ## Open issue
 
-Milestone 8 is ready for review: real Groq inference, persistence, cache reuse and mobile cards passed. The key remains only in ignored local configuration. Physical-device and HTTPS deployment checks remain for final validation.
+Milestone 9 is ready for review. Physical-device and HTTPS deployment checks remain documented manual checks; no such deployment was performed. Source submission and local demonstration are verified.
 
 ## Dependencies and completion criteria
 
@@ -119,4 +119,18 @@ Next step after review: milestone 8, a verified free AI API, validated compatibi
 - Visual review of the first real response found that skills with empty descriptions were incorrectly treated as missing. The system prompt now explicitly treats every listed skill as asserted evidence; prompt version 2 invalidates older caches. All 33 recommendation/provider tests and backend packaging passed after this change. A fresh real response correctly recognized Java, SQL and TypeScript, and final Chromium checks passed actual cards at 390-by-844. AI scores remain estimates, not guaranteed factual assessments.
 - The actual Groq demonstration results are retained for trying the portal. The key is excluded from Git and was never printed. Real mobile-device and HTTPS checks remain pending.
 
-Next step after review: milestone 9, final end-to-end validation, test data and submission readiness. Milestone 9 has not started.
+Milestone 9 was approved after the recommendation pull request was merged.
+
+
+## Final validation and submission verification — 2026-11-24
+
+- All four application builds passed. Maven verification passed 130 backend tests with zero errors/failures/skips, and the Angular production build passed after `npm ci`.
+- `verify-release.py --browser` passed all 15 sequential checks: nine live API/database/isolated-provider/startup checks and six Chromium workflows covering authentication, faculty administration/CSV, advertisements/RSS, CV/photo/PDF, applications and diaries/evaluations/passwords. Temporary records were removed. Narrow-screen screenshots from the three portals were inspected.
+- The separate recommendation browser fixture passed automatic generation, cards, search/pagination/navigation, cache reuse, quota countdown/retry and malformed-response recovery. Regression checks used disabled AI or explicit local model fixtures and did not consume external-provider quota. The previous real Groq acceptance remains recorded above; no new live provider call was needed for this milestone.
+- Development-only migration V7 adds two labeled synthetic diary weeks and independent company/faculty feedback/grades for the accepted demo placement. Existing student work and evaluations are preserved. The seeded diary and both evaluations also rendered successfully in all three portals at 390-by-844 without page overflow or runtime errors. Empty-schema checks passed development V1–V7, seed preservation on a used fixture and non-development schema-only V1/V3–V6 without demonstration accounts/data or custom database routines/triggers.
+- A source ZIP exported 226 committed files, excluding local properties, workflow instructions, Git metadata, dependencies and generated output. Archive contents and executable script modes were checked, along with absence of actual Groq/Gemini key formats and unwanted attribution. The exporter writes a SHA-256 companion file and does not overwrite existing output.
+- The archive was extracted outside the working repository. `mvn clean verify` passed all modules and 130 tests; independent `npm ci` and Angular production build passed. The extracted backend also passed development/schema-only startup checks against isolated empty PostgreSQL schemas. Existing dependency caches and local database infrastructure were reused. Docker installed through Snap could not see the initial `/tmp` extraction; moving it under the home directory resolved that environment restriction, now documented. The failed probe schema was removed.
+- Updated README, architecture and project map describe implemented behavior. The submission guide includes startup, role demonstrations, packaging and troubleshooting; the requirements matrix maps the assignment and clarifications to code/checks. Versioned SQL and the relationship diagram provide the data model, and dev migrations provide test data.
+- Physical-device and HTTPS deployment checks remain unperformed. Local Chromium at 390-by-844 verifies responsive behavior rather than a physical phone. Sessions remain in memory; AI generation coordination targets one backend process. These limits and demo-date expiry are documented for submission.
+
+Review milestone 9 before final handoff. No additional feature milestone is planned.

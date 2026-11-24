@@ -1,6 +1,6 @@
 # Project map
 
-## Foundation directories
+## Directories and documentation
 
 - `backend/` — Spring Boot REST backend and database integration.
 - `student-web/` — Angular student portal.
@@ -8,11 +8,15 @@
 - `company-web/` — Servlet/JSP company portal.
 - `config/` — local service configuration and deployment support.
 - `scripts/` — project utility scripts.
-- `docs/requirements.md` — assignment requirements and proposed business rules.
+- `docs/requirements.md` — assignment requirements and implemented workflow choices.
 - `docs/architecture.md` — component boundaries and data-model overview.
 - `docs/plan.md` — milestones, status and open decisions.
+- `docs/submission.md` — clean setup, demonstration sequence and submission contents.
+- `docs/requirements-coverage.md` — requirements mapped to implementation and verification entry points.
+- `scripts/verify-release.py` — sequential API/database regression runner, with optional portal browser checks.
+- `scripts/package-submission.py` — source ZIP and SHA-256 export from committed files, excluding local configuration and generated output.
 
-## Planned capabilities
+## Implemented capabilities
 
 Authentication, account management, advertisements/RSS, CV/PDF, internship applications, practice tracking and recommendations have corresponding implementation sections below. Consult the milestone plan for current implementation, verification and review status.
 
@@ -85,7 +89,7 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - `db/migration/V3__extend_cv_profiles.sql` backfills CV identity fields and adds education/training classification.
 - `resources/fonts/` contains the DejaVu font files and their redistribution license.
 - Angular `cv.component.ts` / `cv.component.html` implement dynamic reactive forms, saved preview, text search, photo changes and PDF download.
-- Company `CandidateServlet.java`, `candidates.jsp` and `candidate-cv.jsp` provide the applicant entry point, escaped CV display and authorized binary proxies. Milestone 6 adds pending-application decisions to the same controller/list.
+- Company `CandidateServlet.java`, `candidates.jsp` and `candidate-cv.jsp` provide the applicant entry point, escaped CV display, authorized binary proxies and pending-application decisions.
 - `scripts/verify-cv.py` and `scripts/verify-cv-browser.mjs` exercise API/PDF and browser workflows using temporary fixture records.
 
 ## Catalog and application files
@@ -104,6 +108,7 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - `TrackingController.java` exposes the three role-specific tracking APIs. `TrackingException.java`, `TrackingErrors.java` and `TrackingResponses.java` provide safe private responses. `TrackingServiceTest.java` and `TrackingHttpTest.java` cover business and HTTP/security boundaries.
 - `backend/.../auth/PasswordChangeService.java` checks the current password and changes the hash/version atomically. `CompanyPasswordController.java` exposes the CSRF-protected change and ends the current session. `AccountPrincipal.java`, `AuthenticationService.java`, `AccountRepository.java` and `AccountStatusFilter.java` carry and validate private credential versions. Password service/HTTP tests cover validation, redaction, role/CSRF checks and session revocation.
 - `db/migration/V5__extend_practice_tracking.sql` preserves existing data while adding credential/record revisions and the persistent diary counter.
+- `db/devdata/V7__complete_demo_tracking.sql` supplies labeled synthetic weekly entries and independent evaluations for the accepted demo placement without replacing existing records.
 - Angular `practice.models.ts`, `practice-list.component.ts` / `.html` and `practice-detail.component.ts` / `.html` implement accepted placements, searchable paginated diary forms, draft-preserving conflicts and separate feedback panels.
 - Both JSP portals add `PracticeServlet.java`, `practice-list.jsp` and `practice-detail.jsp` for diary review and their own evaluation forms. Company `PasswordServlet.java`, `password.jsp` and `assets/password.js` implement password confirmation, bounded input and a fresh sign-in after success.
 - `scripts/verify-tracking.py` exercises actual PostgreSQL persistence, competing changes, delete/recreate protection, access rules and credential revocation. `scripts/verify-tracking-browser.mjs` exercises actual forms and mobile layouts across all three portals.
