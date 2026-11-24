@@ -1,6 +1,6 @@
 # Milestone plan
 
-Milestones 1 through 6 were reviewed and merged. Milestone 7 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
+Milestones 1 through 7 were reviewed and merged. Milestone 8 is implemented and verified, awaiting review. Each subsequent milestone requires approval before work begins.
 
 | # | Milestone | Status | Scope and review evidence |
 |---|---|---|---|
@@ -10,17 +10,17 @@ Milestones 1 through 6 were reviewed and merged. Milestone 7 is implemented and 
 | 4 | Internships and RSS | COMPLETE | Company internship CRUD, faculty overview and backend RSS feed. |
 | 5 | CV and PDF | COMPLETE | Student Europass CV and photo, company CV viewing and PDF download. |
 | 6 | Applications | COMPLETE | Student search, filters, application and complete history; company applicant decisions. |
-| 7 | Practice tracking | AWAITING_REVIEW | Weekly diaries, company feedback, faculty grades and company password changes. |
-| 8 | Recommendations | PLANNED | Configurable free AI integration, scoring, ranking and student recommendation cards. |
+| 7 | Practice tracking | COMPLETE | Weekly diaries, company feedback, faculty grades and company password changes. |
+| 8 | Recommendations | AWAITING_REVIEW | Configurable free AI integration, scoring, ranking and student recommendation cards. |
 | 9 | Final validation and submission | PLANNED | End-to-end validation, test data, data model and submission readiness. |
 
 ## Decisions to confirm
 
-Application workflow uses the existing unique student/internship constraint and PENDING/ACCEPTED/REJECTED statuses, with final company decisions. Diaries use accepted applications and Monday-starting weeks that overlap the practice dates; the default configurable grade scale is 1–10. These workflow choices are documented in requirements and architecture. Verify availability, quota and no-card eligibility of the selected AI API at integration time; a Gemini consumer subscription does not establish API quota.
+Application workflow uses the existing unique student/internship constraint and PENDING/ACCEPTED/REJECTED statuses, with final company decisions. Diaries use accepted applications and Monday-starting weeks that overlap the practice dates; the default configurable grade scale is 1–10. These workflow choices are documented in requirements and architecture. Groq access and usable quota were verified with the locally supplied key on 2026-11-24. Model availability and account limits remain configurable; a Gemini consumer subscription does not establish API quota.
 
 ## Open issue
 
-Repository access is available. Weekly diaries, company/faculty evaluations and company password changes are implemented and awaiting review. AI API availability and free quota remain for milestone 8.
+Milestone 8 is ready for review: real Groq inference, persistence, cache reuse and mobile cards passed. The key remains only in ignored local configuration. Physical-device and HTTPS deployment checks remain for final validation.
 
 ## Dependencies and completion criteria
 
@@ -108,3 +108,15 @@ Next step after review: milestone 7, weekly diaries, company feedback, faculty g
 - Accepted-only tracking, Monday-starting overlapping weeks and the configurable default grade scale 1–10 are implementation choices. Future weeks are allowed, and diary/evaluation records remain editable; no practice-finalization state is implemented. Real mobile-device and HTTPS deployment checks remain pending.
 
 Next step after review: milestone 8, a verified free AI API, validated compatibility scores/explanations and up to five recommendation cards.
+
+## Recommendation verification — 2026-11-23/24
+
+- Current backend test reports contain 130 passing tests: 97 existing tests and 33 recommendation tests (19 service/snapshot/HTTP and 14 fixture-provider HTTP tests). The initial new HTTP test had a Mockito restubbing error; the corrected focused suite and backend packaging passed. Final provider tests include the credential-format privacy update. Angular production build passed without new dependencies.
+- Live PostgreSQL with an explicit local HTTP model fixture passed complete-catalog batching, profile-field minimization, complete-vector validation, top-five-before-search ranking, pagination, cache reuse, CV/catalog invalidation, ownership/CSRF, concurrent-generation rejection and atomic persistence. Quota, authorization, malformed/incomplete/duplicate/unknown scores, oversized responses, later-batch failure and timeout cases passed without partial runs or upstream diagnostics escaping.
+- Chromium passed saved-CV gating, one automatic generation attempt, cards and match estimates, title search, pagination/reload/back navigation, cache reuse, escaped text, quota countdown/retry and malformed-response recovery at 390-by-844. Card and quota screenshots were inspected. These results use clearly named local fixtures, not real AI output.
+- Authentication/session, faculty administration/CSV, internship/RSS, CV/photo/PDF and application regressions passed. Practice tracking, foundation and empty-schema V1–V6 verification also passed on 2026-11-24. Temporary records and probe schemas were removed. The private local AI configuration and workflow instructions remain excluded from Git.
+- Live Groq acceptance passed on 2026-11-24 using openai/gpt-oss-20b: the backend sent all three demonstration advertisements and received complete validated scores/explanations, stored all three and served repeated requests from the same cache. Provider headers reported request/token limits of 1000/8000 and remaining capacity. No billing settings or payment methods were modified. Gemini/Ollama remain protocol-tested alternatives; no local model was downloaded.
+- Visual review of the first real response found that skills with empty descriptions were incorrectly treated as missing. The system prompt now explicitly treats every listed skill as asserted evidence; prompt version 2 invalidates older caches. All 33 recommendation/provider tests and backend packaging passed after this change. A fresh real response correctly recognized Java, SQL and TypeScript, and final Chromium checks passed actual cards at 390-by-844. AI scores remain estimates, not guaranteed factual assessments.
+- The actual Groq demonstration results are retained for trying the portal. The key is excluded from Git and was never printed. Real mobile-device and HTTPS checks remain pending.
+
+Next step after review: milestone 9, final end-to-end validation, test data and submission readiness. Milestone 9 has not started.

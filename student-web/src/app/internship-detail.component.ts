@@ -23,6 +23,7 @@ export class InternshipDetailComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload = new BehaviorSubject(0);
   readonly history = this.route.snapshot.data['history'] === true;
+  readonly fromRecommendations = !this.history && this.route.snapshot.queryParamMap.get('from') === 'recommendations';
   readonly loading = signal(true);
   readonly applying = signal(false);
   readonly conflict = signal(false);

@@ -14,7 +14,7 @@
 
 ## Planned capabilities
 
-Authentication, account management, advertisements/RSS, CV/PDF, internship applications and practice tracking have corresponding implementation sections below. AI recommendations remain planned. Consult the milestone plan for current review status.
+Authentication, account management, advertisements/RSS, CV/PDF, internship applications, practice tracking and recommendations have corresponding implementation sections below. Consult the milestone plan for current implementation, verification and review status.
 
 ## Important foundation files
 
@@ -107,3 +107,13 @@ Ellipses in Java paths represent the normal `src/main/java/com/internhub` or `sr
 - Angular `practice.models.ts`, `practice-list.component.ts` / `.html` and `practice-detail.component.ts` / `.html` implement accepted placements, searchable paginated diary forms, draft-preserving conflicts and separate feedback panels.
 - Both JSP portals add `PracticeServlet.java`, `practice-list.jsp` and `practice-detail.jsp` for diary review and their own evaluation forms. Company `PasswordServlet.java`, `password.jsp` and `assets/password.js` implement password confirmation, bounded input and a fresh sign-in after success.
 - `scripts/verify-tracking.py` exercises actual PostgreSQL persistence, competing changes, delete/recreate protection, access rules and credential revocation. `scripts/verify-tracking-browser.mjs` exercises actual forms and mobile layouts across all three portals.
+
+## Recommendation files
+
+- `backend/.../recommendations/AiScorer.java` defines the model input/output boundary. `RecommendationCvText.java` builds the relevant textual profile; `RecommendationFingerprint.java` identifies catalog/provider/prompt changes.
+- `RecommendationRepository.java` reads the complete bounded catalog and stores complete runs. `RecommendationSnapshots.java` handles short source/persistence transactions. `RecommendationService.java` manages current state, generation concurrency, vector validation, top-five ranking, search and pagination.
+- `StudentRecommendationController.java`, `RecommendationModels.java`, `RecommendationErrors.java` and `RecommendationException.java` expose private state and safe failures.
+- `recommendations/ai/AiSettings.java` and `AiConfiguration.java` bind private provider configuration. `AiProtocol.java` plans full batches, builds structured schemas and validates responses. `ProviderAiScorer.java` handles bounded HTTP, retries, quotas and deadlines for Groq, Gemini and Ollama.
+- `db/migration/V6__index_recommendation_cache.sql` adds unique cache identity over the existing recommendation tables.
+- Angular `recommendation.models.ts` and `recommendations.component.ts` / `.html` implement automatic generation, ranked cards, search/pagination, quota countdowns and retry states. Internship details preserve the return link to recommendations.
+- Recommendation service/snapshot/HTTP tests and `ai/ProviderAiScorerTest.java` cover business/security and fixture-provider behavior. `scripts/recommendation_test_support.py`, `verify-recommendations.py` and `verify-recommendations-browser.mjs` provide explicit local fixture integration checks. A real provider check is a separate acceptance requirement.
