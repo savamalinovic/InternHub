@@ -12,7 +12,7 @@ The three portals never connect directly to PostgreSQL. The backend must enforce
 
 ## Data model overview
 
-The model below describes intended relationships; implementation evolves across milestones. It does not require support for multiple faculties. Exact attributes, optionality, and constraints must be reviewed alongside the migrations.
+The model below describes the implemented relationships. Faculty users are accounts with the `FACULTY` role; no separate faculty-organization table is required. SQL migrations are the authoritative definition of attributes, optionality and constraints.
 
 ```mermaid
 erDiagram
@@ -39,9 +39,9 @@ erDiagram
 
 ## Integration decisions
 
-RSS is served by the backend. The recommendation integration will send a textual CV and descriptions of all internships to a configurable free AI API, validate scores and explanations, and rank available internships for the student. Requests may be split to fit provider limits. Free access without a payment card and actual API quota must be confirmed during integration; a consumer Gemini subscription does not itself provide API quota. Groq's free tier is an initial option, with no model fixed in advance. AI credentials belong in ignored local configuration.
+RSS is served by the backend. The recommendation integration sends a textual CV and descriptions of all internships to a configurable free AI API, validates scores and explanations, and ranks available internships for the student. Requests are split into complete batches within provider limits. Groq, Gemini and local Ollama transports are implemented; actual Groq access was verified on 2026-11-24, separately from local protocol fixtures. Free access and quota depend on the configured account; a consumer Gemini subscription does not itself provide API quota. AI credentials belong in ignored local configuration.
 
-Authentication, administration, advertisements, CV/PDF, applications and practice tracking are implemented in their corresponding milestones. Recommendation integration is implemented in milestone 8, with live-provider verification tracked in the plan.
+Authentication, administration, advertisements, CV/PDF, applications, practice tracking and recommendations are implemented. Verification evidence and remaining deployment checks are tracked in the [milestone plan](plan.md).
 
 ## Authentication and authorization
 
@@ -71,7 +71,7 @@ Advertisements referenced by applications or recommendation history cannot be ph
 
 Public availability requires a published advertisement, an active company account, and an end date on or after the business date in the configured Europe/Sarajevo time zone. This rule applies consistently to the public detail API and RSS. The public DTO contains advertisement and company-name information, without account credentials, student data or company contact records.
 
-`GET /rss/internships.xml` publishes RSS 2.0 with a configurable bound on recent available advertisements (50 by default). Items are ordered and dated using the stored creation timestamp. Feed item links resolve to working public JSON detail resources under `/api/public/internships/{id}`. The channel website URL and public backend base URL are separately configurable. No RSS reader is part of this milestone.
+`GET /rss/internships.xml` publishes RSS 2.0 with a configurable bound on recent available advertisements (50 by default). Items are ordered and dated using the stored creation timestamp. Feed item links resolve to working public JSON detail resources under `/api/public/internships/{id}`. The channel website URL and public backend base URL are separately configurable. The assignment does not require an RSS reader.
 
 ## CV, photographs and PDF
 

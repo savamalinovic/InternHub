@@ -2,7 +2,7 @@
 
 Student internship management system for the Internet Programming course.
 
-The foundation contains a Spring Boot REST backend, an Angular student portal, and separate Servlet/JSP portals for faculty and companies. Only the backend connects to PostgreSQL. Session-based sign-in, sign-out and role-protected dashboards are implemented. Account management and internship business workflows arrive in subsequent milestones.
+InternHub contains a Spring Boot REST backend, an Angular student portal, and separate Servlet/JSP portals for faculty and companies. Only the backend connects to PostgreSQL. The portals support account administration, internship advertisements and applications, CV editing and PDF export, weekly diaries, independent evaluations and configurable AI recommendations.
 
 ## Requirements
 
@@ -65,7 +65,7 @@ Demo accounts are available for sign-in:
 | company.demo | COMPANY | Yes |
 | company.inactive | COMPANY | No |
 
-All demo accounts use `InternHub123!`, stored as BCrypt hashes. Use each account in its matching portal; the inactive company account is rejected. Three example applications cover pending, accepted and rejected statuses. SQL migrations are the authoritative relational model; the relationship diagram is in `docs/architecture.md`.
+All demo accounts use `InternHub123!`, stored as BCrypt hashes. Use each account in its matching portal; the inactive company account is rejected. Three example applications cover pending, accepted and rejected statuses. The accepted Java placement includes two explicitly synthetic diary entries and independent company/faculty evaluations. SQL migrations are the authoritative relational model; the relationship diagram is in `docs/architecture.md`.
 
 AI integration is disabled by default and enabled only in local configuration. A consumer Gemini subscription does not establish this application's API quota. Use an actual Free-tier API account without billing activation/card entry, or a locally hosted Ollama model. Provider defaults and setup are described below; live-provider verification is recorded separately from fixture tests in `docs/plan.md`.
 
@@ -79,6 +79,8 @@ python3 scripts/verify-foundation.py
 
 The check verifies live service responses, server-rendered JSP content, demo data, database constraint enforcement and absence of custom database logic. Constraint checks run in rolled-back transactions.
 
+For a complete sequential API/database regression, use `python3 scripts/verify-release.py` after installing the test-only PDF packages described below. Add `--browser` with Node, Playwright and Chromium configured to include six portal browser workflows. Recommendation browser fixtures run separately as described at the end of this README. These checks require the running local demonstration setup and create temporary records; run them sequentially.
+
 Stop frontend and backend terminals with Ctrl+C, then stop infrastructure with `docker compose stop`. Database contents persist in a named volume. After rebuilding WARs, restart Tomcat with `docker compose restart portals`.
 
 ## Project documentation
@@ -87,6 +89,8 @@ Stop frontend and backend terminals with Ctrl+C, then stop infrastructure with `
 - [Architecture and data model](docs/architecture.md)
 - [Milestone plan and progress](docs/plan.md)
 - [Project structure](docs/project-map.md)
+- [Submission and demonstration guide](docs/submission.md)
+- [Requirements coverage](docs/requirements-coverage.md)
 
 ## Authentication checks
 
@@ -142,7 +146,7 @@ Open the student portal and choose **My CV**. Personal/contact fields in the CV 
 
 Save text changes before uploading or removing a photograph. Accepted images are JPEG/PNG up to 2 MiB and 2048 pixels per side, with at most 4,194,304 pixels. The backend validates image content and re-encodes it before storing it. Saving an older version produces a conflict; reload the current version before editing again.
 
-In the company portal, open one of your internships, choose **Applicant CVs**, then **View CV**. Only existing applicants to that company's internships are accessible. The seeded applications allow this flow to be tried before the application-submission milestone. The viewer provides an authorized photo and PDF download. No CV is exposed through the public internship API or RSS.
+In the company portal, open one of your internships, choose **Applicant CVs**, then **View CV**. Only existing applicants to that company's internships are accessible. The seeded applications provide examples of every decision status. The viewer provides an authorized photo and PDF download. No CV is exposed through the public internship API or RSS.
 
 PDFs are generated locally without an external service. Font files and their distribution license are bundled in `backend/src/main/resources/fonts`. Default limits allow 20 education records, 20 experience records, 50 skills and 20 interests; backend properties define supported limits.
 
@@ -184,7 +188,7 @@ Company and faculty portals provide **Practices → View diary**. Both can read 
 
 Companies open **Change password**, enter the current password and confirm a different new password. The successful change signs out the current portal and revokes other old sessions on their next request. Sign in using the new password. Passwords are not returned in forms or responses, and the existing BCrypt length limit of 72 UTF-8 bytes applies.
 
-The seeded accepted **Java Backend Internship** provides a diary to try. New accepted applications appear automatically. Migration V5 applies during backend startup and preserves existing accounts, applications, diaries and evaluations. No external service is used by these features.
+The seeded accepted **Java Backend Internship** provides a diary to try. Development-only migration V7 adds two clearly labeled synthetic entries and company/faculty evaluations, preserving existing entries and evaluations. New accepted applications appear automatically. Migration V5 provides record revisions and preserves existing accounts and practice data. No external service is used by these features.
 
 With all applications running, run these checks sequentially against local demonstration data:
 
